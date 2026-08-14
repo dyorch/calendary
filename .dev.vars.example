@@ -1,0 +1,3 @@
+# Copy to .dev.vars for local development.
+# In production set it with: wrangler secret put CLIENT_KEY_SALT
+CLIENT_KEY_SALT=change-me
