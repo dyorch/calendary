@@ -1,0 +1,57 @@
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { countdownTo } from "../lib/format";
+import { Confetti } from "./Confetti";
+
+export function Countdown({ startsAt }: { startsAt: string }) {
+  const { t } = useTranslation();
+  const [parts, setParts] = useState(() => countdownTo(startsAt));
+  const wasLiveOnMount = useMemo(() => countdownTo(startsAt).isLive, [startsAt]);
+  const [celebrate, setCelebrate] = useState(false);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      const next = countdownTo(startsAt);
+      setParts(next);
+      if (next.isLive) window.clearInterval(interval);
+    }, 1_000);
+    return () => window.clearInterval(interval);
+  }, [startsAt]);
+
+  useEffect(() => {
+    // Fire once: either the page is opened while live, or the clock hits zero.
+    if (parts.isLive && !celebrate) setCelebrate(true);
+  }, [parts.isLive, celebrate]);
+
+  if (parts.isLive) {
+    return (
+      <div className="countdown countdown--live">
+        {(celebrate || wasLiveOnMount) && (
+          <Confetti colors={["#c9a35c", "#8a3620", "#efe9db"]} />
+        )}
+        <p className="countdown__live-text">{t("countdown.live")}</p>
+      </div>
+    );
+  }
+
+  const units = [
+    { value: parts.days, label: t("countdown.days") },
+    { value: parts.hours, label: t("countdown.hours") },
+    { value: parts.minutes, label: t("countdown.minutes") },
+    { value: parts.seconds, label: t("countdown.seconds") },
+  ];
+
+  return (
+    <div className="countdown">
+      <p className="eyebrow">{t("countdown.heading")}</p>
+      <div className="countdown__grid">
+        {units.map((unit) => (
+          <div key={unit.label} className="countdown__unit">
+            <span className="countdown__value">{String(unit.value).padStart(2, "0")}</span>
+            <span className="countdown__label">{unit.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

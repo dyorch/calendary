@@ -1,0 +1,131 @@
+{
+  "brand": "Calendary",
+  "tagline": "Cada celebración merece su página",
+  "header": {
+    "create": "Crear evento"
+  },
+  "home": {
+    "heroTitle": "Crea una página para tu celebración",
+    "heroSubtitle": "Cuenta regresiva, confirmaciones de asistencia, muro de deseos y playlist colaborativa. Sin registro: publicas y compartes el enlace.",
+    "createTitle": "Publica tu evento",
+    "upcomingTitle": "Próximos eventos",
+    "noUpcoming": "Aún no hay eventos publicados. El tuyo puede ser el primero."
+  },
+  "eventForm": {
+    "title": "Nombre del evento",
+    "titlePlaceholder": "El veintisiempre de Clari",
+    "hostName": "Quién organiza",
+    "startsAt": "Fecha y hora",
+    "startsAtHint": "En tu zona horaria actual",
+    "venue": "Lugar",
+    "address": "Dirección",
+    "mapsUrl": "Enlace de Google Maps",
+    "dressCode": "Código de vestimenta",
+    "description": "Descripción",
+    "optional": "opcional",
+    "submit": "Publicar evento",
+    "submitting": "Publicando…"
+  },
+  "created": {
+    "title": "Evento publicado",
+    "intro": "Guarda tu enlace de gestión ahora: se muestra una sola vez y es la única forma de ver las confirmaciones y moderar tu evento.",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "goToEvent": "Ir a la página del evento"
+  },
+  "countdown": {
+    "heading": "Falta",
+    "days": "días",
+    "hours": "horas",
+    "minutes": "min",
+    "seconds": "seg",
+    "live": "La celebración ya comenzó"
+  },
+  "details": {
+    "when": "Cuándo",
+    "where": "Dónde",
+    "dressCode": "Dress code",
+    "hostedBy": "Organiza",
+    "openMaps": "Cómo llegar"
+  },
+  "rsvp": {
+    "title": "Confirma tu asistencia",
+    "name": "Tu nombre",
+    "attending": "¿Asistirás?",
+    "attendingYes": "Asistiré",
+    "attendingNo": "No podré ir",
+    "guests": "Acompañantes",
+    "message": "Mensaje para quien organiza",
+    "submit": "Enviar confirmación",
+    "update": "Actualizar mi respuesta",
+    "submitting": "Enviando…",
+    "thanksYes": "Nos vemos ahí, {{name}}.",
+    "thanksNo": "Gracias por avisar, {{name}}.",
+    "attendingCount_one": "{{count}} persona confirmada",
+    "attendingCount_other": "{{count}} personas confirmadas",
+    "plusGuests_one": "más {{count}} acompañante",
+    "plusGuests_other": "más {{count}} acompañantes"
+  },
+  "wishes": {
+    "title": "Muro de deseos",
+    "empty": "Nadie ha dejado un deseo todavía. Rompe el hielo.",
+    "name": "Tu nombre",
+    "message": "Tu deseo",
+    "submit": "Publicar deseo",
+    "submitting": "Publicando…"
+  },
+  "songs": {
+    "title": "Playlist colaborativa",
+    "empty": "La playlist está vacía. Sugiere la primera canción.",
+    "songTitle": "Canción",
+    "artist": "Artista",
+    "suggestedBy": "Tu nombre",
+    "submit": "Sugerir canción",
+    "submitting": "Enviando…",
+    "vote": "Votar",
+    "voted": "Votada",
+    "votes_one": "{{count}} voto",
+    "votes_other": "{{count}} votos",
+    "byName": "de {{name}}"
+  },
+  "manage": {
+    "title": "Gestión del evento",
+    "tokenPrompt": "Pega tu token de gestión",
+    "unlock": "Entrar",
+    "summaryTitle": "Resumen",
+    "attending": "Asistirán",
+    "notAttending": "No asistirán",
+    "guests": "Acompañantes",
+    "rsvpListTitle": "Confirmaciones",
+    "rsvpEmpty": "Todavía no hay confirmaciones.",
+    "moderationTitle": "Moderación",
+    "moderationWishes": "Deseos",
+    "moderationSongs": "Canciones",
+    "delete": "Eliminar",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "errors": {
+    "invalid_input": "Revisa los campos marcados e inténtalo de nuevo.",
+    "rate_limited": "Has alcanzado el límite por ahora. Vuelve a intentarlo en {{wait}}.",
+    "already_voted": "Ya votaste por esta canción.",
+    "event_not_found": "Este evento no existe o fue retirado.",
+    "wish_not_found": "Ese deseo ya no existe.",
+    "song_not_found": "Esa canción ya no existe.",
+    "invalid_manage_token": "El token de gestión no es válido.",
+    "not_found": "No encontrado.",
+    "internal_error": "Algo salió mal. Inténtalo de nuevo.",
+    "network": "No hay conexión. Inténtalo de nuevo.",
+    "waitMinutes_one": "{{count}} minuto",
+    "waitMinutes_other": "{{count}} minutos",
+    "waitHours_one": "{{count}} hora",
+    "waitHours_other": "{{count}} horas"
+  },
+  "notFound": {
+    "title": "Esta página no existe",
+    "back": "Volver al inicio"
+  },
+  "footer": {
+    "line": "Hecho para celebrar"
+  }
+}

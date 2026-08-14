@@ -1,0 +1,131 @@
+{
+  "brand": "Calendary",
+  "tagline": "Every celebration deserves a page",
+  "header": {
+    "create": "Create event"
+  },
+  "home": {
+    "heroTitle": "Create a page for your celebration",
+    "heroSubtitle": "Countdown, RSVPs, a wish wall and a collaborative playlist. No sign-up: publish and share the link.",
+    "createTitle": "Publish your event",
+    "upcomingTitle": "Upcoming events",
+    "noUpcoming": "No events published yet. Yours could be the first."
+  },
+  "eventForm": {
+    "title": "Event name",
+    "titlePlaceholder": "Clari's twenty-forever",
+    "hostName": "Hosted by",
+    "startsAt": "Date and time",
+    "startsAtHint": "In your current timezone",
+    "venue": "Venue",
+    "address": "Address",
+    "mapsUrl": "Google Maps link",
+    "dressCode": "Dress code",
+    "description": "Description",
+    "optional": "optional",
+    "submit": "Publish event",
+    "submitting": "Publishing…"
+  },
+  "created": {
+    "title": "Event published",
+    "intro": "Save your manage link now: it is shown only once and it is the only way to see RSVPs and moderate your event.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "goToEvent": "Go to the event page"
+  },
+  "countdown": {
+    "heading": "Counting down",
+    "days": "days",
+    "hours": "hours",
+    "minutes": "min",
+    "seconds": "sec",
+    "live": "The celebration has started"
+  },
+  "details": {
+    "when": "When",
+    "where": "Where",
+    "dressCode": "Dress code",
+    "hostedBy": "Hosted by",
+    "openMaps": "Directions"
+  },
+  "rsvp": {
+    "title": "RSVP",
+    "name": "Your name",
+    "attending": "Will you attend?",
+    "attendingYes": "I'll be there",
+    "attendingNo": "Can't make it",
+    "guests": "Plus ones",
+    "message": "Message for the host",
+    "submit": "Send RSVP",
+    "update": "Update my RSVP",
+    "submitting": "Sending…",
+    "thanksYes": "See you there, {{name}}.",
+    "thanksNo": "Thanks for letting us know, {{name}}.",
+    "attendingCount_one": "{{count}} person confirmed",
+    "attendingCount_other": "{{count}} people confirmed",
+    "plusGuests_one": "plus {{count}} guest",
+    "plusGuests_other": "plus {{count}} guests"
+  },
+  "wishes": {
+    "title": "Wish wall",
+    "empty": "No wishes yet. Break the ice.",
+    "name": "Your name",
+    "message": "Your wish",
+    "submit": "Post wish",
+    "submitting": "Posting…"
+  },
+  "songs": {
+    "title": "Collaborative playlist",
+    "empty": "The playlist is empty. Suggest the first song.",
+    "songTitle": "Song",
+    "artist": "Artist",
+    "suggestedBy": "Your name",
+    "submit": "Suggest song",
+    "submitting": "Sending…",
+    "vote": "Vote",
+    "voted": "Voted",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "byName": "by {{name}}"
+  },
+  "manage": {
+    "title": "Event management",
+    "tokenPrompt": "Paste your manage token",
+    "unlock": "Unlock",
+    "summaryTitle": "Summary",
+    "attending": "Attending",
+    "notAttending": "Not attending",
+    "guests": "Plus ones",
+    "rsvpListTitle": "RSVPs",
+    "rsvpEmpty": "No RSVPs yet.",
+    "moderationTitle": "Moderation",
+    "moderationWishes": "Wishes",
+    "moderationSongs": "Songs",
+    "delete": "Delete",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "errors": {
+    "invalid_input": "Check the highlighted fields and try again.",
+    "rate_limited": "You have hit the limit for now. Try again in {{wait}}.",
+    "already_voted": "You already voted for this song.",
+    "event_not_found": "This event does not exist or was removed.",
+    "wish_not_found": "That wish no longer exists.",
+    "song_not_found": "That song no longer exists.",
+    "invalid_manage_token": "The manage token is not valid.",
+    "not_found": "Not found.",
+    "internal_error": "Something went wrong. Try again.",
+    "network": "You seem to be offline. Try again.",
+    "waitMinutes_one": "{{count}} minute",
+    "waitMinutes_other": "{{count}} minutes",
+    "waitHours_one": "{{count}} hour",
+    "waitHours_other": "{{count}} hours"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "back": "Back to home"
+  },
+  "footer": {
+    "line": "Made for celebrating"
+  }
+}
