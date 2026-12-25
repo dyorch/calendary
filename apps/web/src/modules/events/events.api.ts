@@ -12,5 +12,5 @@ export const eventsApi = {
   get: (slug: string) => request<{ event: EventDto }>(`/api/events/${slug}`),
 
   create: (input: CreateEventInput) =>
-    request<CreateEventResult>("/api/events", { method: "POST", body: JSON.stringify(input) }),
+    request<CreateEventResult | undefined>("/api/events", { method: "POST", body: JSON.stringify(input) }),
 };

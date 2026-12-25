@@ -1,209 +1,121 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { EVENT_TYPES, type CreateEventResult, type EventType } from "@calendary/shared";
+import { z } from "zod";
+import {
+  createEventSchema,
+  EVENT_LIMITS,
+  EVENT_TYPES,
+  type CreateEventResult,
+} from "@calendary/shared";
+import { ErrorNotice } from "@/shared/components/ErrorNotice";
+import { SelectField, TextAreaField, TextField } from "@/shared/components/fields";
 import { HoneypotField } from "@/shared/components/HoneypotField";
-import { formatApiError } from "@/shared/lib/format-api-error";
-import { eventsApi } from "../events.api";
+import { useCreateEvent } from "../hooks/useCreateEvent";
 
-export function CreateEventForm() {
+// The API falls back to "general" when the type is missing; people must choose.
+const formSchema = createEventSchema.extend({ type: z.enum(EVENT_TYPES) });
+
+interface CreateEventFormProps {
+  onCreated: (result: CreateEventResult) => void;
+}
+
+export function CreateEventForm({ onCreated }: CreateEventFormProps) {
   const { t } = useTranslation();
-  const [type, setType] = useState<EventType | "">("");
-  const [title, setTitle] = useState("");
-  const [hostName, setHostName] = useState("");
-  const [startsAt, setStartsAt] = useState("");
-  const [venue, setVenue] = useState("");
-  const [address, setAddress] = useState("");
-  const [mapsUrl, setMapsUrl] = useState("");
-  const [dressCode, setDressCode] = useState("");
-  const [description, setDescription] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<CreateEventResult | null>(null);
-  const [copied, setCopied] = useState(false);
+  const createEvent = useCreateEvent();
+  const { register, handleSubmit, control, formState } = useForm({
+    resolver: zodResolver(formSchema),
+  });
+  const { errors } = formState;
+  const type = useWatch({ control, name: "type" });
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!type) return;
-    setSubmitting(true);
-    setError(null);
-    try {
-      const created = await eventsApi.create({
-        type,
-        title,
-        hostName,
-        // datetime-local values are in the viewer's timezone; store as UTC ISO.
-        startsAt: new Date(startsAt).toISOString(),
-        venue: venue || undefined,
-        address: address || undefined,
-        mapsUrl: mapsUrl || undefined,
-        dressCode: dressCode || undefined,
-        description: description || undefined,
-      });
-      setResult(created);
-    } catch (err) {
-      setError(formatApiError(t, err));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (result) {
-    const managePath = `/e/${result.event.slug}/manage#${result.manageToken}`;
-    const manageUrl = `${window.location.origin}${managePath}`;
-    return (
-      <div className="card created-panel">
-        <h3>{t("created.title")}</h3>
-        <p>{t("created.intro")}</p>
-        <p className="created-panel__link">
-          <code>{manageUrl}</code>
-        </p>
-        <div className="created-panel__actions">
-          <button
-            className="btn"
-            type="button"
-            onClick={() => {
-              void navigator.clipboard.writeText(manageUrl).then(() => setCopied(true));
-            }}
-          >
-            {copied ? t("created.copied") : t("created.copy")}
-          </button>
-          <Link className="btn btn--primary" to={`/e/${result.event.slug}`}>
-            {t("created.goToEvent")}
-          </Link>
-        </div>
-      </div>
+  const submit = handleSubmit((values) => {
+    createEvent.mutate(
+      // datetime-local values are in the viewer's timezone; store as UTC ISO.
+      { ...values, startsAt: new Date(values.startsAt).toISOString() },
+      { onSuccess: (result) => result && onCreated(result) },
     );
-  }
+  });
 
   return (
-    <form className="card form-grid" onSubmit={(e) => void submit(e)}>
-      {error && <div className="notice notice--error">{error}</div>}
+    <form className="card form-grid" onSubmit={(e) => void submit(e)} noValidate>
+      {createEvent.isError && <ErrorNotice error={createEvent.error} />}
 
-      <label className="field">
-        <span className="field__label">{t("eventForm.type")}</span>
-        <select
-          className="field__input"
-          value={type}
-          onChange={(e) => setType(e.target.value as EventType)}
-          required
-        >
-          <option value="" disabled>
-            {t("eventForm.typePlaceholder")}
-          </option>
-          {EVENT_TYPES.map((option) => (
-            <option key={option} value={option}>
-              {t(`eventTypes.${option}.label`)}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="field">
-        <span className="field__label">{t("eventForm.title")}</span>
-        <input
-          className="field__input"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder={t(`eventTypes.${type || "general"}.titlePlaceholder`)}
-          required
-          maxLength={80}
-        />
-      </label>
-
-      <label className="field">
-        <span className="field__label">{t("eventForm.hostName")}</span>
-        <input
-          className="field__input"
-          value={hostName}
-          onChange={(e) => setHostName(e.target.value)}
-          required
-          maxLength={60}
-        />
-      </label>
-
-      <label className="field">
-        <span className="field__label">{t("eventForm.startsAt")}</span>
-        <input
-          className="field__input"
-          type="datetime-local"
-          value={startsAt}
-          onChange={(e) => setStartsAt(e.target.value)}
-          required
-        />
-        <span className="field__hint">{t("eventForm.startsAtHint")}</span>
-      </label>
-
-      <label className="field">
-        <span className="field__label">
-          {t("eventForm.venue")} <span className="field__hint">({t("eventForm.optional")})</span>
-        </span>
-        <input
-          className="field__input"
-          value={venue}
-          onChange={(e) => setVenue(e.target.value)}
-          maxLength={80}
-        />
-      </label>
-
-      <label className="field">
-        <span className="field__label">
-          {t("eventForm.address")} <span className="field__hint">({t("eventForm.optional")})</span>
-        </span>
-        <input
-          className="field__input"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          maxLength={160}
-        />
-      </label>
-
-      <label className="field">
-        <span className="field__label">
-          {t("eventForm.mapsUrl")} <span className="field__hint">({t("eventForm.optional")})</span>
-        </span>
-        <input
-          className="field__input"
-          type="url"
-          value={mapsUrl}
-          onChange={(e) => setMapsUrl(e.target.value)}
-          maxLength={300}
-        />
-      </label>
-
-      <label className="field">
-        <span className="field__label">
-          {t("eventForm.dressCode")} <span className="field__hint">({t("eventForm.optional")})</span>
-        </span>
-        <input
-          className="field__input"
-          value={dressCode}
-          onChange={(e) => setDressCode(e.target.value)}
-          maxLength={40}
-        />
-      </label>
-
-      <label className="field">
-        <span className="field__label">
-          {t("eventForm.description")}{" "}
-          <span className="field__hint">({t("eventForm.optional")})</span>
-        </span>
-        <textarea
-          className="field__input"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          maxLength={600}
-        />
-      </label>
-
-      <HoneypotField />
-
-      <button
-        className="btn btn--primary"
-        type="submit"
-        disabled={submitting || !type || !title.trim() || !hostName.trim() || !startsAt}
+      <SelectField
+        label={t("eventForm.type")}
+        error={errors.type}
+        defaultValue=""
+        {...register("type")}
       >
-        {submitting ? t("eventForm.submitting") : t("eventForm.submit")}
+        <option value="" disabled>
+          {t("eventForm.typePlaceholder")}
+        </option>
+        {EVENT_TYPES.map((option) => (
+          <option key={option} value={option}>
+            {t(`eventTypes.${option}.label`)}
+          </option>
+        ))}
+      </SelectField>
+      <TextField
+        label={t("eventForm.title")}
+        error={errors.title}
+        placeholder={t(`eventTypes.${type || "general"}.titlePlaceholder`)}
+        maxLength={EVENT_LIMITS.title}
+        {...register("title")}
+      />
+      <TextField
+        label={t("eventForm.hostName")}
+        error={errors.hostName}
+        maxLength={EVENT_LIMITS.hostName}
+        {...register("hostName")}
+      />
+      <TextField
+        label={t("eventForm.startsAt")}
+        hint={t("eventForm.startsAtHint")}
+        error={errors.startsAt}
+        type="datetime-local"
+        {...register("startsAt")}
+      />
+      <TextField
+        label={t("eventForm.venue")}
+        optional
+        error={errors.venue}
+        maxLength={EVENT_LIMITS.venue}
+        {...register("venue")}
+      />
+      <TextField
+        label={t("eventForm.address")}
+        optional
+        error={errors.address}
+        maxLength={EVENT_LIMITS.address}
+        {...register("address")}
+      />
+      <TextField
+        label={t("eventForm.mapsUrl")}
+        optional
+        error={errors.mapsUrl}
+        type="url"
+        maxLength={EVENT_LIMITS.mapsUrl}
+        {...register("mapsUrl")}
+      />
+      <TextField
+        label={t("eventForm.dressCode")}
+        optional
+        error={errors.dressCode}
+        maxLength={EVENT_LIMITS.dressCode}
+        {...register("dressCode")}
+      />
+      <TextAreaField
+        label={t("eventForm.description")}
+        optional
+        error={errors.description}
+        maxLength={EVENT_LIMITS.description}
+        {...register("description")}
+      />
+      <HoneypotField {...register("website")} />
+
+      <button className="btn btn--primary" type="submit" disabled={createEvent.isPending}>
+        {createEvent.isPending ? t("eventForm.submitting") : t("eventForm.submit")}
       </button>
     </form>
   );

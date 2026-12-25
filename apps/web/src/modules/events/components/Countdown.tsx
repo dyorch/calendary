@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { countdownTo } from "../lib/countdown";
+import { useCountdown } from "../hooks/useCountdown";
 import { Confetti } from "./Confetti";
 
 interface CountdownProps {
@@ -11,38 +10,22 @@ interface CountdownProps {
 
 export function Countdown({ startsAt, confettiColors }: CountdownProps) {
   const { t } = useTranslation();
-  const [parts, setParts] = useState(() => countdownTo(startsAt));
-  const wasLiveOnMount = useMemo(() => countdownTo(startsAt).isLive, [startsAt]);
-  const [celebrate, setCelebrate] = useState(false);
+  const { days, hours, minutes, seconds, isLive } = useCountdown(startsAt);
 
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      const next = countdownTo(startsAt);
-      setParts(next);
-      if (next.isLive) window.clearInterval(interval);
-    }, 1_000);
-    return () => window.clearInterval(interval);
-  }, [startsAt]);
-
-  useEffect(() => {
-    // Fire once: either the page is opened while live, or the clock hits zero.
-    if (parts.isLive && !celebrate) setCelebrate(true);
-  }, [parts.isLive, celebrate]);
-
-  if (parts.isLive) {
+  if (isLive) {
     return (
       <div className="countdown countdown--live">
-        {(celebrate || wasLiveOnMount) && <Confetti colors={confettiColors} />}
+        <Confetti colors={confettiColors} />
         <p className="countdown__live-text">{t("countdown.live")}</p>
       </div>
     );
   }
 
   const units = [
-    { value: parts.days, label: t("countdown.days") },
-    { value: parts.hours, label: t("countdown.hours") },
-    { value: parts.minutes, label: t("countdown.minutes") },
-    { value: parts.seconds, label: t("countdown.seconds") },
+    { value: days, label: t("countdown.days") },
+    { value: hours, label: t("countdown.hours") },
+    { value: minutes, label: t("countdown.minutes") },
+    { value: seconds, label: t("countdown.seconds") },
   ];
 
   return (

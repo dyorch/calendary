@@ -84,6 +84,15 @@
   border-color: var(--accent);
 }
 
+.field__input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field__error {
+  font-size: var(--size-sm);
+  color: var(--danger);
+}
+
 textarea.field__input {
   resize: vertical;
   min-height: 5.5rem;
@@ -108,8 +117,12 @@ textarea.field__input {
   margin-block: var(--space-3);
 }
 
+.notice > :last-child {
+  margin-bottom: 0;
+}
+
 .notice--error {
-  border-left-color: #a02020;
+  border-left-color: var(--danger);
 }
 
 .hp-field {

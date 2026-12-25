@@ -7,7 +7,7 @@ export const playlistApi = {
   list: (slug: string) => request<{ songs: SongDto[] }>(path(slug)),
 
   suggest: (slug: string, input: SongInput) =>
-    request<{ song: SongDto }>(path(slug), { method: "POST", body: JSON.stringify(input) }),
+    request<{ song: SongDto } | undefined>(path(slug), { method: "POST", body: JSON.stringify(input) }),
 
   vote: (slug: string, songId: number) =>
     request<{ song: SongDto }>(`${path(slug)}/${songId}/votes`, { method: "POST" }),

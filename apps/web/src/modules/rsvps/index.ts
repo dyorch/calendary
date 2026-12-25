@@ -1,2 +1,2 @@
 export { RsvpSection } from "./components/RsvpSection";
-export { rsvpsApi } from "./rsvps.api";
+export { useManagedRsvps } from "./hooks/useManagedRsvps";

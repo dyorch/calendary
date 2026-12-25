@@ -24,6 +24,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiRequestError(0, "network");
   }
 
+  // Deletions, and form submissions the API dropped because of the honeypot.
   if (response.status === 204) return undefined as T;
 
   const body = (await response.json().catch(() => null)) as (T & Partial<ApiErrorBody>) | null;

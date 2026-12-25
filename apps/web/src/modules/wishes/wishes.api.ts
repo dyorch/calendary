@@ -7,7 +7,7 @@ export const wishesApi = {
   list: (slug: string) => request<{ wishes: WishDto[] }>(path(slug)),
 
   post: (slug: string, input: WishInput) =>
-    request<{ wish: WishDto }>(path(slug), { method: "POST", body: JSON.stringify(input) }),
+    request<{ wish: WishDto } | undefined>(path(slug), { method: "POST", body: JSON.stringify(input) }),
 
   remove: (slug: string, wishId: number, token: string) =>
     request<void>(`${path(slug)}/${wishId}`, { method: "DELETE", headers: withAuth(token) }),

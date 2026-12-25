@@ -10,6 +10,7 @@
   --ink-faint: #6e6755;
   --hairline: #d8cfba;
   --accent: #8a3620;
+  --danger: #a02020;
   --on-accent: #f5f0e6;
 
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
@@ -43,6 +44,7 @@
   --ink-faint: #938b79;
   --hairline: #33302b;
   --accent: #c9a35c;
+  --danger: #f0897c;
   --on-accent: #131110;
 }
 

@@ -5,7 +5,7 @@ const path = (slug: string) => `/api/events/${slug}/rsvps`;
 
 export const rsvpsApi = {
   submit: (slug: string, input: RsvpInput) =>
-    request<{ rsvp: RsvpDto; summary: RsvpSummaryDto }>(path(slug), {
+    request<{ rsvp: RsvpDto; summary: RsvpSummaryDto } | undefined>(path(slug), {
       method: "POST",
       body: JSON.stringify(input),
     }),

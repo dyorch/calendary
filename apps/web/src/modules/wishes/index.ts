@@ -1,2 +1,3 @@
 export { WishWall } from "./components/WishWall";
-export { wishesApi } from "./wishes.api";
+export { useRemoveWish } from "./hooks/useRemoveWish";
+export { useWishes } from "./hooks/useWishes";

@@ -1,6 +1,16 @@
 {
   "brand": "Calendary",
   "tagline": "Cada celebración merece su página",
+  "common": {
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "optional": "opcional"
+  },
+  "validation": {
+    "required": "Completa este campo.",
+    "tooLong": "El texto es demasiado largo.",
+    "invalid": "Este valor no es válido."
+  },
   "header": {
     "create": "Crear evento"
   },
@@ -70,7 +80,6 @@
     "mapsUrl": "Enlace de Google Maps",
     "dressCode": "Código de vestimenta",
     "description": "Descripción",
-    "optional": "opcional",
     "submit": "Publicar evento",
     "submitting": "Publicando…"
   },
@@ -148,6 +157,7 @@
     "moderationTitle": "Moderación",
     "moderationWishes": "Mensajes",
     "moderationSongs": "Canciones",
+    "moderationEmpty": "No hay nada que moderar.",
     "delete": "Eliminar",
     "yes": "Sí",
     "no": "No"

@@ -1,2 +1,3 @@
 export { Playlist } from "./components/Playlist";
-export { playlistApi } from "./playlist.api";
+export { useRemoveSong } from "./hooks/useRemoveSong";
+export { useSongs } from "./hooks/useSongs";
