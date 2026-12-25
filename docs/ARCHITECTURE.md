@@ -24,7 +24,7 @@ calendary/
 │   │   │       ├── wishes/
 │   │   │       ├── playlist/   # songs + votes
 │   │   │       └── manage/     # guard for the creator's token
-│   │   ├── scripts/            # demo data
+│   │   ├── scripts/            # demo events, one per type
 │   │   └── test/integration/   # real worker + real local D1
 │   └── web/                    # React + Vite client
 │       └── src/
@@ -74,13 +74,15 @@ The manage link carries it after `#`, which browsers do not send to the server.
 - The web forms render the honeypot field but never send it, so it only stops bots that post to
   the API directly. Fixed by the form rewrite in phase 3.
 
-## Event types (phase 2)
+## Event types
 
-> Proposed list, pending approval.
+Every event has a `type`. What a type changes is declared once, in `EVENT_TYPE_CONFIG`
+(`packages/shared/src/event-types.ts`), and read by both apps: the web client picks the theme and
+hides the playlist, and the API rejects songs for types without one.
 
-An event gets a `type` column (migration `0002`, existing rows become `birthday`). Everything a
-type changes is declared in one table in `@calendary/shared`; adding a type is one entry plus its
-translations.
+To add a type: add it to `EVENT_TYPES`, configure it, and translate it under `eventTypes` in both
+locales. The compiler reports whichever step is missing. No migration is needed, because the
+allowed values are validated by the API and not by the database.
 
 | Type | Message wall title (es) | Default theme | Playlist |
 | --- | --- | --- | --- |
@@ -94,8 +96,9 @@ translations.
 | `farewell` | Mensajes de despedida | paper | yes |
 | `general` | Mensajes | paper | yes |
 
-Themes: `paper` and `noir` exist today; `soft`, `elegant` and `festive` are new sets of the same
-CSS tokens. A black dress code still switches any type to `noir`.
+Themes are sets of the same CSS tokens (`styles/tokens.css`). A black dress code switches any type
+to `noir`. API clients that omit the type get `general`; events created before the column existed
+are `birthday`.
 
 ## Data hooks and browser cache (phase 3)
 
@@ -135,15 +138,15 @@ Public reads are stored with the Workers Cache API. It needs a custom domain
 ## Tests
 
 `npm test` runs the worker inside the Workers runtime against a local D1 with the migrations
-applied. Planned additions: event types, cache headers (private responses are never stored), and
-unit tests for the hooks.
+applied. Planned additions: cache headers (private responses are never stored) and unit tests for
+the hooks.
 
 ## Roadmap
 
 Each phase is its own branch, reviewed before the next one starts.
 
 - [x] **1. Modules.** Workspaces, feature modules, shared contracts. No behavior change.
-- [ ] **2. Event types.** Migration, shared config, themes, per-type copy, demo data for each type.
+- [x] **2. Event types.** Migration, shared config, themes, per-type copy, demo data for each type.
 - [ ] **3. Hooks and browser cache.** TanStack Query, React Hook Form, honeypot fix, hook tests.
 - [ ] **4. Edge cache.** Split `votedByMe`, cache public reads, header tests.
 - [ ] **5. Release.** Create the `calendary` D1 database, deploy to `calendary.dyorch.com`, new

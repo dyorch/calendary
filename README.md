@@ -2,7 +2,7 @@
 
 **Every celebration deserves a page.**
 
-Calendary is a full-stack event pages platform running entirely on Cloudflare's edge. Anyone can publish an event — no sign-up — and share a page with a live countdown, RSVPs, a wish wall and a collaborative playlist. Creators get a one-time manage link to see confirmations and moderate content.
+Calendary is a full-stack event pages platform running entirely on Cloudflare's edge. Anyone can publish an event — no sign-up — and share a page with a live countdown, RSVPs, a message wall and a collaborative playlist. Creators get a one-time manage link to see confirmations and moderate content.
 
 | Home | Event page (noir mood) |
 | --- | --- |
@@ -10,13 +10,14 @@ Calendary is a full-stack event pages platform running entirely on Cloudflare's 
 
 ## Features
 
+- **Nine kinds of celebration** — birthday, quinceañera, baby shower, wedding, anniversary, graduation, baptism, farewell or a general event. The type sets the page's theme, its wording and whether it has a playlist.
 - **Public event pages** at `/e/:slug` with a live countdown that turns into a confetti celebration when the moment arrives.
 - **RSVPs** — one per client per event (enforced by a `UNIQUE` constraint; resubmitting updates in place), with public attendance counters.
-- **Wish wall** — guests leave public wishes for the host.
+- **Message wall** — guests leave public messages for the host.
 - **Collaborative playlist** — guests suggest songs and vote; one vote per client per song, enforced by a composite primary key.
 - **Creator manage page** — a token shown exactly once at creation (only its SHA-256 hash is stored) unlocks the RSVP list and moderation (delete wishes/songs).
 - **i18n** — Spanish and English UI with browser-language detection and a manual switcher; API errors are stable codes translated client-side.
-- **Adaptive design** — an editorial "paper" theme by default; events with a black dress code switch the page to a "noir" mood.
+- **Adaptive design** — four themes chosen by event type, plus a dark "noir" one for events with a black dress code.
 
 ## Abuse prevention (no login, still safe)
 
@@ -66,14 +67,14 @@ Cloudflare **Workers** + **Hono** + **D1** · **React 19** + **Vite** + **TypeSc
 npm install
 cp apps/api/.dev.vars.example apps/api/.dev.vars   # set any CLIENT_KEY_SALT value
 npm run db:migrate                 # apply migrations to the local D1
-npm run db:seed                    # optional: demo event + manage URL
+npm run db:seed                    # optional: one demo event per type + manage URLs
 npm run dev                        # build SPA + wrangler dev on :8787
 ```
 
 For frontend iteration with hot reload, run `npm run dev:web` (Vite on :5173, proxying `/api` to :8787) alongside `wrangler dev`.
 
 ```bash
-npm test          # 26 integration tests against D1
+npm test          # 40 integration tests against D1
 npm run typecheck # api, web and shared, strict mode
 ```
 
@@ -87,7 +88,7 @@ npx wrangler secret put CLIENT_KEY_SALT    # any long random string
 cd ../..
 npm run db:migrate:remote
 npm run deploy
-npm run db:seed:remote                     # optional: demo event
+npm run db:seed:remote                     # optional: demo events
 ```
 
 ## API
