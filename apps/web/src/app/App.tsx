@@ -3,8 +3,11 @@ import { EventPage, HomePage } from "@/modules/events";
 import { ManagePage } from "@/modules/manage";
 import { NotFoundPage } from "@/shared/components/NotFoundPage";
 import { AppLayout } from "./AppLayout";
+import { useScrollOnNavigation } from "./hooks/useScrollOnNavigation";
 
 export function App() {
+  useScrollOnNavigation();
+
   return (
     <AppLayout>
       <Routes>
