@@ -37,31 +37,24 @@ Plus: honeypot fields on every public form (silently dropped), strict input vali
 ```mermaid
 flowchart LR
     B[Browser · React SPA] -->|/api/*| W[Cloudflare Worker · Hono]
-    B -->|static assets| A[Workers Assets · web/dist]
-    W --> S[Services · rules + mappers]
+    B -->|static assets| A[Workers Assets · apps/web/dist]
+    W --> S[Services · rules]
     S --> R[Repositories · prepared SQL]
     R --> D[(Cloudflare D1)]
 ```
 
-Layered worker, one direction of dependencies: **routes** (thin HTTP handlers) → **services** (business rules, rate limits, snake_case ↔ camelCase mappers) → **repositories** (the only layer that touches D1). The API speaks camelCase; the database stays snake_case; `worker/services/mappers.ts` is the single crossing point. Shared request/response contracts live in `shared/types.ts` and are imported by both the worker and the SPA.
+The repo is an npm workspace with three parts, organized by feature:
 
 ```
-├── migrations/          # versioned D1 schema
-├── shared/types.ts      # API contracts (camelCase) shared worker ↔ web
-├── worker/
-│   ├── routes/          # HTTP layer
-│   ├── services/        # business logic, abuse limits, DTO mappers
-│   ├── repositories/    # D1 access (snake_case rows)
-│   ├── middleware/      # client key derivation
-│   └── lib/             # validation, errors, crypto, time
-├── web/                 # React + Vite SPA
-│   └── src/
-│       ├── design/      # tokens + UI primitives (paper / noir moods)
-│       ├── i18n/        # es / en locales
-│       ├── pages/       # Home, Event, Manage
-│       └── components/  # Countdown, RSVP, WishWall, Playlist, Confetti
-└── tests/               # integration suite: real worker + real D1
+├── apps/api/         # Cloudflare Worker: routes → services → repositories, one folder per module
+├── apps/web/         # React client, with the same modules as the API
+├── packages/shared/  # Zod schemas, DTOs and error codes used by both
+└── migrations/       # versioned D1 schema
 ```
+
+Dependencies point one way: **routes** (thin HTTP handlers) → **services** (business rules, rate limits) → **repositories** (the only code that touches D1). The API speaks camelCase and the database snake_case; each module's mapper is the single crossing point.
+
+The full structure, the rules behind it and the roadmap are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Stack
 
@@ -71,7 +64,7 @@ Cloudflare **Workers** + **Hono** + **D1** · **React 19** + **Vite** + **TypeSc
 
 ```bash
 npm install
-cp .dev.vars.example .dev.vars     # set any CLIENT_KEY_SALT value
+cp apps/api/.dev.vars.example apps/api/.dev.vars   # set any CLIENT_KEY_SALT value
 npm run db:migrate                 # apply migrations to the local D1
 npm run db:seed                    # optional: demo event + manage URL
 npm run dev                        # build SPA + wrangler dev on :8787
@@ -81,16 +74,18 @@ For frontend iteration with hot reload, run `npm run dev:web` (Vite on :5173, pr
 
 ```bash
 npm test          # 26 integration tests against D1
-npm run typecheck # worker + web, strict mode
+npm run typecheck # api, web and shared, strict mode
 ```
 
 ## Deploy
 
 ```bash
+cd apps/api
 npx wrangler login
-npx wrangler d1 create hb-calendary        # paste database_id into wrangler.jsonc
-npm run db:migrate:remote
+npx wrangler d1 create calendary           # paste database_id into apps/api/wrangler.jsonc
 npx wrangler secret put CLIENT_KEY_SALT    # any long random string
+cd ../..
+npm run db:migrate:remote
 npm run deploy
 npm run db:seed:remote                     # optional: demo event
 ```

@@ -1,0 +1,150 @@
+# Architecture
+
+How Calendary is organized, the rules that keep it that way, and what is left to build.
+Read this before changing the code; update the [roadmap](#roadmap) when a phase lands.
+
+Calendary publishes a page for any celebration, with no sign-up: countdown, RSVPs, a message
+wall and a collaborative playlist. It runs as a single Cloudflare Worker that serves both the
+API and the web client's static files, on top of D1.
+
+## Structure
+
+```
+calendary/
+├── apps/
+│   ├── api/                    # Cloudflare Worker: Hono + D1
+│   │   ├── src/
+│   │   │   ├── index.ts        # mounts middleware and modules, turns errors into JSON
+│   │   │   ├── services.ts     # composition root: wires services to repositories
+│   │   │   ├── core/           # config, env, errors, http, crypto, time, rate-limit
+│   │   │   ├── middleware/     # client-key (hashed IP), services
+│   │   │   └── modules/
+│   │   │       ├── events/     # events.routes · .service · .repository · .mapper
+│   │   │       ├── rsvps/
+│   │   │       ├── wishes/
+│   │   │       ├── playlist/   # songs + votes
+│   │   │       └── manage/     # guard for the creator's token
+│   │   ├── scripts/            # demo data
+│   │   └── test/integration/   # real worker + real local D1
+│   └── web/                    # React + Vite client
+│       └── src/
+│           ├── app/            # routes and layout
+│           ├── modules/        # same names as the API: components/ · pages/ · *.api.ts
+│           ├── shared/         # components/ and lib/ with no knowledge of any module
+│           ├── i18n/           # es / en
+│           └── styles/         # tokens, base, components, layout
+├── packages/
+│   └── shared/                 # Zod schemas, DTOs and error codes used by both apps
+└── migrations/                 # versioned D1 schema
+```
+
+## Rules
+
+1. **A module owns its feature end to end.** A playlist change stays inside `modules/playlist`,
+   in the API and in the web client.
+2. **API dependencies point one way:** routes → service → repository. Routes only translate HTTP,
+   services hold the business rules and limits, repositories are the only code that runs SQL.
+3. **Services are created in one place,** `services.ts`, and reach handlers as `c.var.services`.
+4. **Database rows never leave the API.** Each module's mapper turns snake_case rows into
+   camelCase DTOs and drops the sensitive columns (`client_key`, `creator_key`,
+   `manage_token_hash`).
+5. **Contracts live in `@calendary/shared`.** Input types are inferred from the Zod schemas, so a
+   rule is written once and a type is never written twice.
+6. **Web modules talk through their `index.ts`.** Pages may compose other modules; components and
+   `*.api.ts` files may not. `shared/` never imports from `modules/`.
+7. **Code, comments and docs are in English.** Spanish exists only in `i18n/locales/es.json`.
+
+## Design decisions
+
+**Limits without accounts.** Every request gets a client key: the SHA-256 of the caller's IP plus
+a secret salt. The IP itself is never stored. Limits count that key's existing rows in D1, so they
+hold no matter which Worker instance answers. "One per client" rules are database constraints.
+
+**Creator access.** Creating an event returns a random 256-bit token once; only its hash is stored.
+The manage link carries it after `#`, which browsers do not send to the server.
+
+**Known trade-offs**
+
+- Two guests on the same network share a client key, so the second RSVP replaces the first.
+- A limit counts first and inserts after, without a transaction: two simultaneous requests could
+  both pass.
+
+**Known issues**
+
+- The web forms render the honeypot field but never send it, so it only stops bots that post to
+  the API directly. Fixed by the form rewrite in phase 3.
+
+## Event types (phase 2)
+
+> Proposed list, pending approval.
+
+An event gets a `type` column (migration `0002`, existing rows become `birthday`). Everything a
+type changes is declared in one table in `@calendary/shared`; adding a type is one entry plus its
+translations.
+
+| Type | Message wall title (es) | Default theme | Playlist |
+| --- | --- | --- | --- |
+| `birthday` | Muro de deseos | paper | yes |
+| `quinceanera` | Deseos para la quinceañera | elegant | yes |
+| `baby_shower` | Mensajes para la familia | soft | yes |
+| `wedding` | Mensajes para los novios | elegant | yes |
+| `anniversary` | Mensajes para la pareja | elegant | yes |
+| `graduation` | Felicitaciones | festive | yes |
+| `baptism` | Bendiciones y buenos deseos | soft | no |
+| `farewell` | Mensajes de despedida | paper | yes |
+| `general` | Mensajes | paper | yes |
+
+Themes: `paper` and `noir` exist today; `soft`, `elegant` and `festive` are new sets of the same
+CSS tokens. A black dress code still switches any type to `noir`.
+
+## Data hooks and browser cache (phase 3)
+
+TanStack Query sits behind each module's own hooks; components never call `*.api.ts` directly.
+
+| Module | Hooks |
+| --- | --- |
+| events | `useEvent`, `useUpcomingEvents`, `useCreateEvent` |
+| rsvps | `useRsvpSummary`, `useMyRsvp`, `useSubmitRsvp` |
+| wishes | `useWishes`, `usePostWish` |
+| playlist | `useSongs`, `useMyVotes`, `useSuggestSong`, `useVoteSong` (optimistic, rolls back) |
+| manage | `useManageToken`, `useManagedRsvps`, `useModeration` |
+| shared | `useCountdown`, `useEventTheme`, `useClipboard` |
+
+- Query keys are hierarchical: `["event", slug]`, `["event", slug, "wishes"]`.
+- A mutation invalidates only what it changed.
+- Forms use React Hook Form with the shared Zod schemas, and send the honeypot field.
+
+## Edge cache (phase 4)
+
+Public reads are stored with the Workers Cache API. It needs a custom domain
+(`calendary.dyorch.com`): it has no effect on `*.workers.dev`.
+
+| Endpoint | TTL | Refreshed by |
+| --- | --- | --- |
+| Event detail | 5 min | expiry (events cannot be edited) |
+| Upcoming events | 60 s | expiry |
+| Wishes, songs, RSVP counters | 15 s + ETag | deleted on write, then expiry |
+| My RSVP, my votes, anything with a manage token | never stored | — |
+
+- `cache.delete` only clears the data center that handled the write. Visitors served by another
+  one see the change when the entry expires, at most 15 seconds later. That is why these TTLs are
+  short.
+- The song list carries `votedByMe`, which differs per client and must not be cached. It moves to
+  `GET /api/events/:slug/songs/votes/mine` first.
+
+## Tests
+
+`npm test` runs the worker inside the Workers runtime against a local D1 with the migrations
+applied. Planned additions: event types, cache headers (private responses are never stored), and
+unit tests for the hooks.
+
+## Roadmap
+
+Each phase is its own branch, reviewed before the next one starts.
+
+- [x] **1. Modules.** Workspaces, feature modules, shared contracts. No behavior change.
+- [ ] **2. Event types.** Migration, shared config, themes, per-type copy, demo data for each type.
+- [ ] **3. Hooks and browser cache.** TanStack Query, React Hook Form, honeypot fix, hook tests.
+- [ ] **4. Edge cache.** Split `votedByMe`, cache public reads, header tests.
+- [ ] **5. Release.** Create the `calendary` D1 database, deploy to `calendary.dyorch.com`, new
+      screenshots, README.
