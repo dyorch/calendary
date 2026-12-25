@@ -2,16 +2,27 @@ import { z } from "zod";
 import { EVENT_TYPES, type EventType } from "./event-types";
 import { dateString, honeypot, line, optionalHttpUrl, optionalLine, optionalParagraph } from "./fields";
 
+/** Maximum lengths, used by the schema and by the form inputs. */
+export const EVENT_LIMITS = {
+  title: 80,
+  hostName: 60,
+  description: 600,
+  venue: 80,
+  address: 160,
+  mapsUrl: 300,
+  dressCode: 40,
+} as const;
+
 export const createEventSchema = z.object({
   type: z.enum(EVENT_TYPES).default("general"),
-  title: line(80),
-  hostName: line(60),
-  description: optionalParagraph(600),
+  title: line(EVENT_LIMITS.title),
+  hostName: line(EVENT_LIMITS.hostName),
+  description: optionalParagraph(EVENT_LIMITS.description),
   startsAt: dateString(),
-  venue: optionalLine(80),
-  address: optionalLine(160),
-  mapsUrl: optionalHttpUrl(300),
-  dressCode: optionalLine(40),
+  venue: optionalLine(EVENT_LIMITS.venue),
+  address: optionalLine(EVENT_LIMITS.address),
+  mapsUrl: optionalHttpUrl(EVENT_LIMITS.mapsUrl),
+  dressCode: optionalLine(EVENT_LIMITS.dressCode),
   website: honeypot,
 });
 

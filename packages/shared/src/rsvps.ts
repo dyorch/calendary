@@ -1,11 +1,13 @@
 import { z } from "zod";
 import { honeypot, line, optionalParagraph } from "./fields";
 
+export const RSVP_LIMITS = { name: 60, message: 300, guests: 10 } as const;
+
 export const rsvpSchema = z.object({
-  name: line(60),
+  name: line(RSVP_LIMITS.name),
   attending: z.boolean(),
-  guests: z.number().int().min(0).max(10).default(0),
-  message: optionalParagraph(300),
+  guests: z.number().int().min(0).max(RSVP_LIMITS.guests).default(0),
+  message: optionalParagraph(RSVP_LIMITS.message),
   website: honeypot,
 });
 

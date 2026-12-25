@@ -42,7 +42,9 @@ const isHttpUrl = (value: string): boolean => {
 export const optionalHttpUrl = (max: number) =>
   optionalParagraph(max).refine((v) => v === undefined || isHttpUrl(v));
 
-export const dateString = () => z.string().refine((v) => Number.isFinite(Date.parse(v)));
+/** `min(1)` tells an empty field apart from a date that cannot be read. */
+export const dateString = () =>
+  z.string().min(1).refine((v) => Number.isFinite(Date.parse(v)));
 
 /** Hidden form field; real users never fill it. */
 export const honeypot = z.string().optional();

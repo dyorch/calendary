@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { honeypot, line, optionalLine } from "./fields";
 
+export const SONG_LIMITS = { title: 120, artist: 80, suggestedBy: 60 } as const;
+
 export const songSchema = z.object({
-  title: line(120),
-  artist: optionalLine(80),
-  suggestedBy: optionalLine(60),
+  title: line(SONG_LIMITS.title),
+  artist: optionalLine(SONG_LIMITS.artist),
+  suggestedBy: optionalLine(SONG_LIMITS.suggestedBy),
   website: honeypot,
 });
 

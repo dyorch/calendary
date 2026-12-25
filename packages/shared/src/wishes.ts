@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { honeypot, line, paragraph } from "./fields";
 
+export const WISH_LIMITS = { name: 60, message: 400 } as const;
+
 export const wishSchema = z.object({
-  name: line(60),
-  message: paragraph(400),
+  name: line(WISH_LIMITS.name),
+  message: paragraph(WISH_LIMITS.message),
   website: honeypot,
 });
 
