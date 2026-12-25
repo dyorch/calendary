@@ -59,7 +59,7 @@ The full structure, the rules behind it and the roadmap are in [docs/ARCHITECTUR
 
 ## Stack
 
-Cloudflare **Workers** + **Hono** + **D1** · **React 19** + **Vite** + **TypeScript** (strict) · **i18next** · **Vitest** with `@cloudflare/vitest-pool-workers` (tests run inside the Workers runtime against a real local D1 with migrations applied).
+Cloudflare **Workers** + **Hono** + **D1** · **React 19** + **Vite** + **TypeScript** (strict) · **TanStack Query** · **React Hook Form** + **Zod** · **i18next** · **Vitest** with `@cloudflare/vitest-pool-workers` (tests run inside the Workers runtime against a real local D1 with migrations applied).
 
 ## Local development
 
@@ -74,7 +74,7 @@ npm run dev                        # build SPA + wrangler dev on :8787
 For frontend iteration with hot reload, run `npm run dev:web` (Vite on :5173, proxying `/api` to :8787) alongside `wrangler dev`.
 
 ```bash
-npm test          # 40 integration tests against D1
+npm test          # 68 tests: API against D1, and web hooks and forms
 npm run typecheck # api, web and shared, strict mode
 ```
 

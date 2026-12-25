@@ -28,11 +28,12 @@ calendary/
 │   │   └── test/integration/   # real worker + real local D1
 │   └── web/                    # React + Vite client
 │       └── src/
-│           ├── app/            # routes and layout
-│           ├── modules/        # same names as the API: components/ · pages/ · *.api.ts
-│           ├── shared/         # components/ and lib/ with no knowledge of any module
+│           ├── app/            # providers, routes and layout
+│           ├── modules/        # same names as the API: components/ · hooks/ · pages/ · *.api.ts
+│           ├── shared/         # components/, hooks/ and lib/ with no knowledge of any module
 │           ├── i18n/           # es / en
-│           └── styles/         # tokens, base, components, layout
+│           ├── styles/         # tokens, base, components, layout
+│           └── test/           # setup and helpers; tests live next to what they test
 ├── packages/
 │   └── shared/                 # Zod schemas, DTOs and error codes used by both apps
 └── migrations/                 # versioned D1 schema
@@ -50,8 +51,8 @@ calendary/
    `manage_token_hash`).
 5. **Contracts live in `@calendary/shared`.** Input types are inferred from the Zod schemas, so a
    rule is written once and a type is never written twice.
-6. **Web modules talk through their `index.ts`.** Pages may compose other modules; components and
-   `*.api.ts` files may not. `shared/` never imports from `modules/`.
+6. **Web modules talk through their `index.ts`.** Only `events` pages and `manage`, which put the
+   others together, may import another module. `shared/` never imports from `modules/`.
 7. **Code, comments and docs are in English.** Spanish exists only in `i18n/locales/es.json`.
 
 ## Design decisions
@@ -68,11 +69,6 @@ The manage link carries it after `#`, which browsers do not send to the server.
 - Two guests on the same network share a client key, so the second RSVP replaces the first.
 - A limit counts first and inserts after, without a transaction: two simultaneous requests could
   both pass.
-
-**Known issues**
-
-- The web forms render the honeypot field but never send it, so it only stops bots that post to
-  the API directly. Fixed by the form rewrite in phase 3.
 
 ## Event types
 
@@ -100,22 +96,30 @@ Themes are sets of the same CSS tokens (`styles/tokens.css`). A black dress code
 to `noir`. API clients that omit the type get `general`; events created before the column existed
 are `birthday`.
 
-## Data hooks and browser cache (phase 3)
+## Data hooks and browser cache
 
-TanStack Query sits behind each module's own hooks; components never call `*.api.ts` directly.
+Components never call `*.api.ts`: they use their module's hooks, which sit on TanStack Query.
 
 | Module | Hooks |
 | --- | --- |
-| events | `useEvent`, `useUpcomingEvents`, `useCreateEvent` |
-| rsvps | `useRsvpSummary`, `useMyRsvp`, `useSubmitRsvp` |
-| wishes | `useWishes`, `usePostWish` |
-| playlist | `useSongs`, `useMyVotes`, `useSuggestSong`, `useVoteSong` (optimistic, rolls back) |
-| manage | `useManageToken`, `useManagedRsvps`, `useModeration` |
-| shared | `useCountdown`, `useEventTheme`, `useClipboard` |
+| events | `useEvent`, `useUpcomingEvents`, `useCreateEvent`, `useCountdown`, `useEventTheme` |
+| rsvps | `useMyRsvp`, `useRsvpSummary`, `useSubmitRsvp`, `useManagedRsvps` |
+| wishes | `useWishes`, `usePostWish`, `useRemoveWish` |
+| playlist | `useSongs`, `useSuggestSong`, `useVoteSong`, `useRemoveSong` |
+| manage | `useManageToken` |
+| shared | `useClipboard` |
 
-- Query keys are hierarchical: `["event", slug]`, `["event", slug, "wishes"]`.
-- A mutation invalidates only what it changed.
-- Forms use React Hook Form with the shared Zod schemas, and send the honeypot field.
+- **Keys are hierarchical.** Everything about one event hangs from `eventScope(slug)`, and each
+  module declares its own in `*.keys.ts`.
+- **Mutations write their response into the cache** instead of fetching again.
+- **Votes are optimistic.** The count goes up at once and comes back down if the API rejects it.
+  Only the voted song is touched, so a rejected vote does not undo another one in flight.
+- **Data is fresh for 15 seconds** (5 minutes for the event itself, which cannot be edited) and
+  refreshes when the tab regains focus. A 4xx is never retried.
+- **`QueryState` renders loading, error and retry** the same way everywhere.
+
+Forms use React Hook Form with the shared Zod schemas, so the browser and the API apply the same
+rules. `shared/components/fields.tsx` ties each label, hint and error to its control.
 
 ## Edge cache (phase 4)
 
@@ -133,13 +137,17 @@ Public reads are stored with the Workers Cache API. It needs a custom domain
   one see the change when the entry expires, at most 15 seconds later. That is why these TTLs are
   short.
 - The song list carries `votedByMe`, which differs per client and must not be cached. It moves to
-  `GET /api/events/:slug/songs/votes/mine` first.
+  `GET /api/events/:slug/songs/votes/mine` first, with a `useMyVotes` hook.
 
 ## Tests
 
-`npm test` runs the worker inside the Workers runtime against a local D1 with the migrations
-applied. Planned additions: cache headers (private responses are never stored) and unit tests for
-the hooks.
+`npm test` runs both suites:
+
+- **API:** integration tests inside the Workers runtime, against a local D1 with the migrations
+  applied.
+- **Web:** hooks and forms with Testing Library, replacing only the network.
+
+Planned: cache headers (private responses are never stored).
 
 ## Roadmap
 
@@ -147,7 +155,7 @@ Each phase is its own branch, reviewed before the next one starts.
 
 - [x] **1. Modules.** Workspaces, feature modules, shared contracts. No behavior change.
 - [x] **2. Event types.** Migration, shared config, themes, per-type copy, demo data for each type.
-- [ ] **3. Hooks and browser cache.** TanStack Query, React Hook Form, honeypot fix, hook tests.
+- [x] **3. Hooks and browser cache.** TanStack Query, React Hook Form, honeypot fix, hook tests.
 - [ ] **4. Edge cache.** Split `votedByMe`, cache public reads, header tests.
 - [ ] **5. Release.** Create the `calendary` D1 database, deploy to `calendary.dyorch.com`, new
       screenshots, README.
