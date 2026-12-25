@@ -1,12 +1,13 @@
-/* Design tokens. Two moods: "paper" (default, warm editorial) and
-   "noir" (applied on event pages whose dress code is black). */
+/* Design tokens. "paper" is the default; the other themes redefine the same
+   colors and are applied on event pages (see modules/events/lib/event-theme).
+   Every text color keeps a contrast of 4.5:1 or more on both backgrounds. */
 
 :root {
   --paper: #f5f0e6;
   --paper-raised: #fdfaf3;
   --ink: #1c1a16;
   --ink-soft: #57513f;
-  --ink-faint: #8d8574;
+  --ink-faint: #6e6755;
   --hairline: #d8cfba;
   --accent: #8a3620;
   --on-accent: #f5f0e6;
@@ -33,13 +34,50 @@
   --measure: 68rem;
 }
 
+/* Any event whose dress code is black. */
 :root[data-theme="noir"] {
   --paper: #131110;
   --paper-raised: #1c1917;
   --ink: #efe9db;
   --ink-soft: #b3aa97;
-  --ink-faint: #7c7565;
+  --ink-faint: #938b79;
   --hairline: #33302b;
   --accent: #c9a35c;
   --on-accent: #131110;
+}
+
+/* Baby showers and baptisms: pale blue with a coral accent. */
+:root[data-theme="soft"] {
+  --paper: #eaf2f4;
+  --paper-raised: #fafdfd;
+  --ink: #1e2e36;
+  --ink-soft: #48606c;
+  --ink-faint: #5a6f7a;
+  --hairline: #c8d9de;
+  --accent: #a8452f;
+  --on-accent: #fafdfd;
+}
+
+/* Weddings, anniversaries and quinceañeras: ivory, deep green and old gold. */
+:root[data-theme="elegant"] {
+  --paper: #f6f3ea;
+  --paper-raised: #fffdf6;
+  --ink: #1b2f28;
+  --ink-soft: #465a51;
+  --ink-faint: #5f6e66;
+  --hairline: #d9d2bb;
+  --accent: #7d5b1b;
+  --on-accent: #fffdf6;
+}
+
+/* Graduations: warm yellow with a raspberry accent. */
+:root[data-theme="festive"] {
+  --paper: #fdf0d0;
+  --paper-raised: #fffaec;
+  --ink: #2b1a33;
+  --ink-soft: #5c4664;
+  --ink-faint: #6f5977;
+  --hairline: #ead6a4;
+  --accent: #a81e52;
+  --on-accent: #fffaec;
 }

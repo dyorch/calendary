@@ -5,7 +5,13 @@ import { HoneypotField } from "@/shared/components/HoneypotField";
 import { formatApiError } from "@/shared/lib/format-api-error";
 import { wishesApi } from "../wishes.api";
 
-export function WishWall({ slug }: { slug: string }) {
+interface WishWallProps {
+  slug: string;
+  /** Depends on what is being celebrated, so the page decides it. */
+  title: string;
+}
+
+export function WishWall({ slug, title }: WishWallProps) {
   const { t } = useTranslation();
   const [wishes, setWishes] = useState<WishDto[]>([]);
   const [name, setName] = useState("");
@@ -35,7 +41,7 @@ export function WishWall({ slug }: { slug: string }) {
   return (
     <section className="section" id="wishes">
       <div className="container">
-        <h2>{t("wishes.title")}</h2>
+        <h2>{title}</h2>
         {error && <div className="notice notice--error">{error}</div>}
 
         <form className="card form-inline" onSubmit={(e) => void submit(e)}>

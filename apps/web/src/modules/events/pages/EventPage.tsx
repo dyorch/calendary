@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { EventDto } from "@calendary/shared";
+import { EVENT_TYPE_CONFIG, type EventDto } from "@calendary/shared";
 import { Playlist } from "@/modules/playlist";
 import { RsvpSection } from "@/modules/rsvps";
 import { WishWall } from "@/modules/wishes";
@@ -10,8 +10,8 @@ import { formatEventDate, formatEventTime } from "@/shared/lib/format-date";
 import { ApiRequestError } from "@/shared/lib/http";
 import { Countdown } from "../components/Countdown";
 import { eventsApi } from "../events.api";
-
-const NOIR_PATTERN = /black|negro|noir/i;
+import { useEventTheme } from "../hooks/useEventTheme";
+import { CONFETTI_COLORS, resolveTheme } from "../lib/event-theme";
 
 export function EventPage() {
   const { slug = "" } = useParams();
@@ -31,31 +31,25 @@ export function EventPage() {
       });
   }, [slug]);
 
-  useEffect(() => {
-    // Black-tie events switch the page to the noir mood.
-    if (event?.dressCode && NOIR_PATTERN.test(event.dressCode)) {
-      document.documentElement.dataset.theme = "noir";
-      return () => {
-        delete document.documentElement.dataset.theme;
-      };
-    }
-    return undefined;
-  }, [event]);
+  const theme = event && resolveTheme(event);
+  useEventTheme(theme);
 
   if (missing) return <NotFoundPage />;
-  if (!event) return <main className="container section" aria-busy="true" />;
+  if (!event || !theme) return <main className="container section" aria-busy="true" />;
 
   return (
     <main>
       <section className="event-hero">
         <div className="container">
-          <p className="eyebrow">{t("details.hostedBy")} {event.hostName}</p>
+          <p className="eyebrow">
+            {t(`eventTypes.${event.type}.label`)} · {t("details.hostedBy")} {event.hostName}
+          </p>
           <h1 className="hero__title">{event.title}</h1>
           <p className="event-hero__date">
             {formatEventDate(event.startsAt, language)} · {formatEventTime(event.startsAt, language)}
           </p>
           {event.description && <p className="event-hero__description">{event.description}</p>}
-          <Countdown startsAt={event.startsAt} />
+          <Countdown startsAt={event.startsAt} confettiColors={CONFETTI_COLORS[theme]} />
         </div>
       </section>
 
@@ -88,8 +82,8 @@ export function EventPage() {
       </section>
 
       <RsvpSection slug={event.slug} />
-      <WishWall slug={event.slug} />
-      <Playlist slug={event.slug} />
+      <WishWall slug={event.slug} title={t(`eventTypes.${event.type}.wallTitle`)} />
+      {EVENT_TYPE_CONFIG[event.type].playlist && <Playlist slug={event.slug} />}
     </main>
   );
 }

@@ -218,6 +218,10 @@
   border-color: var(--accent);
 }
 
+.event-card .eyebrow {
+  margin-bottom: 0;
+}
+
 .event-card__title {
   font-family: var(--font-display);
   font-size: var(--size-lg);

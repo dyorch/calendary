@@ -6,14 +6,62 @@
   },
   "home": {
     "heroTitle": "Create a page for your celebration",
-    "heroSubtitle": "Countdown, RSVPs, a wish wall and a collaborative playlist. No sign-up: publish and share the link.",
+    "heroSubtitle": "Countdown, RSVPs, a message wall and a collaborative playlist. No sign-up: publish and share the link.",
     "createTitle": "Publish your event",
     "upcomingTitle": "Upcoming events",
     "noUpcoming": "No events published yet. Yours could be the first."
   },
+  "eventTypes": {
+    "birthday": {
+      "label": "Birthday",
+      "wallTitle": "Wish wall",
+      "titlePlaceholder": "Marcela turns 30"
+    },
+    "quinceanera": {
+      "label": "Quinceañera",
+      "wallTitle": "Wishes for the quinceañera",
+      "titlePlaceholder": "Valentina's quinceañera"
+    },
+    "baby_shower": {
+      "label": "Baby shower",
+      "wallTitle": "Messages for the family",
+      "titlePlaceholder": "Mateo's baby shower"
+    },
+    "wedding": {
+      "label": "Wedding",
+      "wallTitle": "Messages for the couple",
+      "titlePlaceholder": "Elena and Bruno's wedding"
+    },
+    "anniversary": {
+      "label": "Anniversary",
+      "wallTitle": "Messages for the couple",
+      "titlePlaceholder": "Rosa and Hugo's 25 years"
+    },
+    "graduation": {
+      "label": "Graduation",
+      "wallTitle": "Congratulations",
+      "titlePlaceholder": "Diego's graduation"
+    },
+    "baptism": {
+      "label": "Baptism",
+      "wallTitle": "Blessings and good wishes",
+      "titlePlaceholder": "Emilia's baptism"
+    },
+    "farewell": {
+      "label": "Farewell",
+      "wallTitle": "Farewell messages",
+      "titlePlaceholder": "Andrés's farewell"
+    },
+    "general": {
+      "label": "Event",
+      "wallTitle": "Messages",
+      "titlePlaceholder": "Year-end dinner"
+    }
+  },
   "eventForm": {
+    "type": "What are you celebrating?",
+    "typePlaceholder": "Choose an option",
     "title": "Event name",
-    "titlePlaceholder": "Clari's twenty-forever",
     "hostName": "Hosted by",
     "startsAt": "Date and time",
     "startsAtHint": "In your current timezone",
@@ -67,11 +115,10 @@
     "plusGuests_other": "plus {{count}} guests"
   },
   "wishes": {
-    "title": "Wish wall",
-    "empty": "No wishes yet. Break the ice.",
+    "empty": "No messages yet. Break the ice.",
     "name": "Your name",
-    "message": "Your wish",
-    "submit": "Post wish",
+    "message": "Your message",
+    "submit": "Post message",
     "submitting": "Posting…"
   },
   "songs": {
@@ -99,7 +146,7 @@
     "rsvpListTitle": "RSVPs",
     "rsvpEmpty": "No RSVPs yet.",
     "moderationTitle": "Moderation",
-    "moderationWishes": "Wishes",
+    "moderationWishes": "Messages",
     "moderationSongs": "Songs",
     "delete": "Delete",
     "yes": "Yes",
@@ -110,8 +157,9 @@
     "rate_limited": "You have hit the limit for now. Try again in {{wait}}.",
     "already_voted": "You already voted for this song.",
     "event_not_found": "This event does not exist or was removed.",
-    "wish_not_found": "That wish no longer exists.",
+    "wish_not_found": "That message no longer exists.",
     "song_not_found": "That song no longer exists.",
+    "playlist_unavailable": "This event has no playlist.",
     "invalid_manage_token": "The manage token is not valid.",
     "not_found": "Not found.",
     "internal_error": "Something went wrong. Try again.",

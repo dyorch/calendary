@@ -3,7 +3,13 @@ import { useTranslation } from "react-i18next";
 import { countdownTo } from "../lib/countdown";
 import { Confetti } from "./Confetti";
 
-export function Countdown({ startsAt }: { startsAt: string }) {
+interface CountdownProps {
+  startsAt: string;
+  /** Must be a stable reference: a new array restarts the animation. */
+  confettiColors: string[];
+}
+
+export function Countdown({ startsAt, confettiColors }: CountdownProps) {
   const { t } = useTranslation();
   const [parts, setParts] = useState(() => countdownTo(startsAt));
   const wasLiveOnMount = useMemo(() => countdownTo(startsAt).isLive, [startsAt]);
@@ -26,9 +32,7 @@ export function Countdown({ startsAt }: { startsAt: string }) {
   if (parts.isLive) {
     return (
       <div className="countdown countdown--live">
-        {(celebrate || wasLiveOnMount) && (
-          <Confetti colors={["#c9a35c", "#8a3620", "#efe9db"]} />
-        )}
+        {(celebrate || wasLiveOnMount) && <Confetti colors={confettiColors} />}
         <p className="countdown__live-text">{t("countdown.live")}</p>
       </div>
     );

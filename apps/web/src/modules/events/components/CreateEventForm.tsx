@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { CreateEventResult } from "@calendary/shared";
+import { EVENT_TYPES, type CreateEventResult, type EventType } from "@calendary/shared";
 import { HoneypotField } from "@/shared/components/HoneypotField";
 import { formatApiError } from "@/shared/lib/format-api-error";
 import { eventsApi } from "../events.api";
 
 export function CreateEventForm() {
   const { t } = useTranslation();
+  const [type, setType] = useState<EventType | "">("");
   const [title, setTitle] = useState("");
   const [hostName, setHostName] = useState("");
   const [startsAt, setStartsAt] = useState("");
@@ -23,10 +24,12 @@ export function CreateEventForm() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!type) return;
     setSubmitting(true);
     setError(null);
     try {
       const created = await eventsApi.create({
+        type,
         title,
         hostName,
         // datetime-local values are in the viewer's timezone; store as UTC ISO.
@@ -78,12 +81,31 @@ export function CreateEventForm() {
       {error && <div className="notice notice--error">{error}</div>}
 
       <label className="field">
+        <span className="field__label">{t("eventForm.type")}</span>
+        <select
+          className="field__input"
+          value={type}
+          onChange={(e) => setType(e.target.value as EventType)}
+          required
+        >
+          <option value="" disabled>
+            {t("eventForm.typePlaceholder")}
+          </option>
+          {EVENT_TYPES.map((option) => (
+            <option key={option} value={option}>
+              {t(`eventTypes.${option}.label`)}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="field">
         <span className="field__label">{t("eventForm.title")}</span>
         <input
           className="field__input"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder={t("eventForm.titlePlaceholder")}
+          placeholder={t(`eventTypes.${type || "general"}.titlePlaceholder`)}
           required
           maxLength={80}
         />
@@ -179,7 +201,7 @@ export function CreateEventForm() {
       <button
         className="btn btn--primary"
         type="submit"
-        disabled={submitting || !title.trim() || !hostName.trim() || !startsAt}
+        disabled={submitting || !type || !title.trim() || !hostName.trim() || !startsAt}
       >
         {submitting ? t("eventForm.submitting") : t("eventForm.submit")}
       </button>

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Event pages platform on Cloudflare Workers: countdowns, RSVPs, wish walls and collaborative playlists.",
+  "description": "Event pages platform on Cloudflare Workers: countdowns, RSVPs, message walls and collaborative playlists.",
   "workspaces": [
     "apps/*",
     "packages/*"

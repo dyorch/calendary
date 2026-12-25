@@ -41,6 +41,7 @@ export function HomePage() {
               {events.map((event) => (
                 <li key={event.slug}>
                   <Link className="card event-card" to={`/e/${event.slug}`}>
+                    <span className="eyebrow">{t(`eventTypes.${event.type}.label`)}</span>
                     <span className="event-card__title">{event.title}</span>
                     <span className="event-card__meta">
                       {formatEventDate(event.startsAt, language)} ·{" "}

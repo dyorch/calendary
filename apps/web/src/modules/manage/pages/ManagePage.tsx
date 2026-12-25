@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { RsvpDto, RsvpSummaryDto, SongDto, WishDto } from "@calendary/shared";
+import {
+  EVENT_TYPE_CONFIG,
+  type RsvpDto,
+  type RsvpSummaryDto,
+  type SongDto,
+  type WishDto,
+} from "@calendary/shared";
+import { eventsApi } from "@/modules/events";
 import { playlistApi } from "@/modules/playlist";
 import { rsvpsApi } from "@/modules/rsvps";
 import { wishesApi } from "@/modules/wishes";
@@ -17,7 +24,8 @@ export function ManagePage() {
   const [rsvps, setRsvps] = useState<RsvpDto[]>([]);
   const [summary, setSummary] = useState<RsvpSummaryDto | null>(null);
   const [wishes, setWishes] = useState<WishDto[]>([]);
-  const [songs, setSongs] = useState<SongDto[]>([]);
+  /** Null when this kind of event has no playlist. */
+  const [songs, setSongs] = useState<SongDto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // The token arrives in the URL fragment exactly once, right after creation.
@@ -39,12 +47,13 @@ export function ManagePage() {
         const data = await rsvpsApi.listForManager(slug, activeToken);
         setRsvps(data.rsvps);
         setSummary(data.summary);
-        const [wishData, songData] = await Promise.all([
+        const [{ event }, wishData] = await Promise.all([
+          eventsApi.get(slug),
           wishesApi.list(slug),
-          playlistApi.list(slug),
         ]);
         setWishes(wishData.wishes);
-        setSongs(songData.songs);
+        const hasPlaylist = EVENT_TYPE_CONFIG[event.type].playlist;
+        setSongs(hasPlaylist ? (await playlistApi.list(slug)).songs : null);
       } catch (err) {
         setError(formatApiError(t, err));
         setSummary(null);
@@ -79,7 +88,7 @@ export function ManagePage() {
     if (!token) return;
     try {
       await playlistApi.remove(slug, songId, token);
-      setSongs((current) => current.filter((s) => s.id !== songId));
+      setSongs((current) => current?.filter((s) => s.id !== songId) ?? null);
     } catch (err) {
       setError(formatApiError(t, err));
     }
@@ -166,24 +175,28 @@ export function ManagePage() {
                 </li>
               ))}
             </ul>
-            <h3>{t("manage.moderationSongs")}</h3>
-            <ul className="manage-list">
-              {songs.map((song) => (
-                <li key={song.id} className="card manage-row">
-                  <span className="manage-row__message">
-                    {song.title}
-                    {song.artist ? ` — ${song.artist}` : ""}
-                  </span>
-                  <button
-                    className="btn btn--small"
-                    type="button"
-                    onClick={() => void removeSong(song.id)}
-                  >
-                    {t("manage.delete")}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {songs && (
+              <>
+                <h3>{t("manage.moderationSongs")}</h3>
+                <ul className="manage-list">
+                  {songs.map((song) => (
+                    <li key={song.id} className="card manage-row">
+                      <span className="manage-row__message">
+                        {song.title}
+                        {song.artist ? ` — ${song.artist}` : ""}
+                      </span>
+                      <button
+                        className="btn btn--small"
+                        type="button"
+                        onClick={() => void removeSong(song.id)}
+                      >
+                        {t("manage.delete")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
         </>
       )}

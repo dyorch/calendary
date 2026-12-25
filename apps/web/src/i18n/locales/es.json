@@ -6,14 +6,62 @@
   },
   "home": {
     "heroTitle": "Crea una página para tu celebración",
-    "heroSubtitle": "Cuenta regresiva, confirmaciones de asistencia, muro de deseos y playlist colaborativa. Sin registro: publicas y compartes el enlace.",
+    "heroSubtitle": "Cuenta regresiva, confirmaciones de asistencia, muro de mensajes y playlist colaborativa. Sin registro: publicas y compartes el enlace.",
     "createTitle": "Publica tu evento",
     "upcomingTitle": "Próximos eventos",
     "noUpcoming": "Aún no hay eventos publicados. El tuyo puede ser el primero."
   },
+  "eventTypes": {
+    "birthday": {
+      "label": "Cumpleaños",
+      "wallTitle": "Muro de deseos",
+      "titlePlaceholder": "Los 30 de Marcela"
+    },
+    "quinceanera": {
+      "label": "Quinceañero",
+      "wallTitle": "Deseos para la quinceañera",
+      "titlePlaceholder": "Los quince de Valentina"
+    },
+    "baby_shower": {
+      "label": "Baby shower",
+      "wallTitle": "Mensajes para la familia",
+      "titlePlaceholder": "Baby shower de Mateo"
+    },
+    "wedding": {
+      "label": "Boda",
+      "wallTitle": "Mensajes para los novios",
+      "titlePlaceholder": "La boda de Elena y Bruno"
+    },
+    "anniversary": {
+      "label": "Aniversario",
+      "wallTitle": "Mensajes para la pareja",
+      "titlePlaceholder": "25 años de Rosa y Hugo"
+    },
+    "graduation": {
+      "label": "Graduación",
+      "wallTitle": "Felicitaciones",
+      "titlePlaceholder": "La graduación de Diego"
+    },
+    "baptism": {
+      "label": "Bautizo",
+      "wallTitle": "Bendiciones y buenos deseos",
+      "titlePlaceholder": "El bautizo de Emilia"
+    },
+    "farewell": {
+      "label": "Despedida",
+      "wallTitle": "Mensajes de despedida",
+      "titlePlaceholder": "La despedida de Andrés"
+    },
+    "general": {
+      "label": "Evento",
+      "wallTitle": "Mensajes",
+      "titlePlaceholder": "Cena de fin de año"
+    }
+  },
   "eventForm": {
+    "type": "¿Qué celebras?",
+    "typePlaceholder": "Elige una opción",
     "title": "Nombre del evento",
-    "titlePlaceholder": "El veintisiempre de Clari",
     "hostName": "Quién organiza",
     "startsAt": "Fecha y hora",
     "startsAtHint": "En tu zona horaria actual",
@@ -67,11 +115,10 @@
     "plusGuests_other": "más {{count}} acompañantes"
   },
   "wishes": {
-    "title": "Muro de deseos",
-    "empty": "Nadie ha dejado un deseo todavía. Rompe el hielo.",
+    "empty": "Nadie ha dejado un mensaje todavía. Rompe el hielo.",
     "name": "Tu nombre",
-    "message": "Tu deseo",
-    "submit": "Publicar deseo",
+    "message": "Tu mensaje",
+    "submit": "Publicar mensaje",
     "submitting": "Publicando…"
   },
   "songs": {
@@ -99,7 +146,7 @@
     "rsvpListTitle": "Confirmaciones",
     "rsvpEmpty": "Todavía no hay confirmaciones.",
     "moderationTitle": "Moderación",
-    "moderationWishes": "Deseos",
+    "moderationWishes": "Mensajes",
     "moderationSongs": "Canciones",
     "delete": "Eliminar",
     "yes": "Sí",
@@ -110,8 +157,9 @@
     "rate_limited": "Has alcanzado el límite por ahora. Vuelve a intentarlo en {{wait}}.",
     "already_voted": "Ya votaste por esta canción.",
     "event_not_found": "Este evento no existe o fue retirado.",
-    "wish_not_found": "Ese deseo ya no existe.",
+    "wish_not_found": "Ese mensaje ya no existe.",
     "song_not_found": "Esa canción ya no existe.",
+    "playlist_unavailable": "Este evento no tiene playlist.",
     "invalid_manage_token": "El token de gestión no es válido.",
     "not_found": "No encontrado.",
     "internal_error": "Algo salió mal. Inténtalo de nuevo.",
