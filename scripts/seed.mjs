@@ -5,6 +5,7 @@
 //   npm run db:seed:remote   → production database
 import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const remote = process.argv.includes("--remote");
 const databaseName = "hb-calendary";
@@ -36,9 +37,14 @@ SELECT ${escape(event.slug)}, ${escape(event.title)}, ${escape(event.host_name)}
 WHERE NOT EXISTS (SELECT 1 FROM events WHERE slug = ${escape(event.slug)});
 `.trim();
 
+// Invoke wrangler's JS entry point with the current Node binary instead of
+// shelling out to `npx`: spawning .cmd shims without a shell fails on Windows,
+// and a shell would mangle the quoting of the SQL argument.
+const wranglerBin = fileURLToPath(new URL("../node_modules/wrangler/bin/wrangler.js", import.meta.url));
+
 execFileSync(
-  "npx",
-  ["wrangler", "d1", "execute", databaseName, remote ? "--remote" : "--local", "--command", sql],
+  process.execPath,
+  [wranglerBin, "d1", "execute", databaseName, remote ? "--remote" : "--local", "--command", sql],
   { stdio: "inherit" },
 );
 
