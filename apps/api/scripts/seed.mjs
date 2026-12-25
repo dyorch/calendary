@@ -1,55 +1,98 @@
-// Seeds the demo event ("Clari · Veintisiempre") into the local or remote D1
-// database and prints the one-time manage URL for it.
+// Seeds one demo event per type, with guests, messages and songs, and prints
+// their manage URLs (only valid for events this run actually created).
 //
-//   npm run db:seed          → local database (wrangler dev)
+//   npm run db:seed          → local database
 //   npm run db:seed:remote   → production database
-import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { demoEvents } from "./demo-events.mjs";
 
+const DATABASE_NAME = "calendary";
+const LIMA_UTC_OFFSET_HOURS = 5;
+const SATURDAY = 6;
 const remote = process.argv.includes("--remote");
-const databaseName = "calendary";
 
-const event = {
-  slug: "clari-veintisiempre",
-  title: "Clari · Veintisiempre",
-  host_name: "Clari",
-  description:
-    "Una noche para celebrar el veintisiempre de Clari. Ven de negro, trae tus mejores pasos y prepárate para brindar.",
-  starts_at: "2026-08-23T02:00:00.000Z", // 2026-08-22 21:00 in Lima (UTC-5)
-  venue: "Narciso Bar",
-  address: "Ca. Narciso de la Colina 401, Miraflores 15074, Perú",
-  maps_url: "https://maps.google.com/?q=Narciso+Bar,+Ca.+Narciso+de+la+Colina+401,+Miraflores",
-  dress_code: "Total Black",
-};
+const quote = (value) =>
+  value === null || value === undefined ? "NULL" : `'${String(value).replaceAll("'", "''")}'`;
+const values = (...items) => items.map(quote).join(", ");
 
-const manageToken = randomBytes(32).toString("base64url");
-const manageTokenHash = createHash("sha256").update(manageToken).digest("hex");
+/** The first Saturday at least `inDays` from today. */
+function startsAt({ inDays, hour }) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + inDays);
+  date.setUTCDate(date.getUTCDate() + ((SATURDAY - date.getUTCDay() + 7) % 7));
+  date.setUTCHours(hour + LIMA_UTC_OFFSET_HOURS, 0, 0, 0);
+  return date.toISOString();
+}
+
+// Identifies this run: guests are only added to events it created, so running
+// the seed twice does not duplicate anything.
 const creatorKey = `seed:${randomBytes(8).toString("hex")}`;
+const guestKey = (name) => `seed-guest:${name}`;
 
-const escape = (value) => (value === null ? "NULL" : `'${String(value).replaceAll("'", "''")}'`);
+function eventStatements(event, manageToken) {
+  const manageTokenHash = createHash("sha256").update(manageToken).digest("hex");
+  const created = `FROM events WHERE slug = ${quote(event.slug)} AND creator_key = ${quote(creatorKey)}`;
 
-const sql = `
-INSERT INTO events (slug, title, host_name, description, starts_at, venue, address, maps_url, dress_code, manage_token_hash, creator_key)
-SELECT ${escape(event.slug)}, ${escape(event.title)}, ${escape(event.host_name)}, ${escape(event.description)},
-       ${escape(event.starts_at)}, ${escape(event.venue)}, ${escape(event.address)}, ${escape(event.maps_url)},
-       ${escape(event.dress_code)}, ${escape(manageTokenHash)}, ${escape(creatorKey)}
-WHERE NOT EXISTS (SELECT 1 FROM events WHERE slug = ${escape(event.slug)});
-`.trim();
+  return [
+    `INSERT INTO events (slug, type, title, host_name, description, starts_at, venue, address, dress_code, manage_token_hash, creator_key)
+     SELECT ${values(event.slug, event.type, event.title, event.host, event.description, startsAt(event), event.venue, event.address, event.dressCode, manageTokenHash, creatorKey)}
+     WHERE NOT EXISTS (SELECT 1 FROM events WHERE slug = ${quote(event.slug)})`,
 
-// Invoke wrangler's JS entry point with the current Node binary instead of
-// shelling out to `npx`: spawning .cmd shims without a shell fails on Windows,
-// and a shell would mangle the quoting of the SQL argument.
-const wranglerBin = createRequire(import.meta.url).resolve("wrangler/bin/wrangler.js");
+    ...event.rsvps.map(
+      ([name, attending, guests]) =>
+        `INSERT INTO rsvps (event_id, client_key, name, attending, guests)
+         SELECT id, ${values(guestKey(name), name)}, ${attending ? 1 : 0}, ${guests} ${created}`,
+    ),
 
-execFileSync(
-  process.execPath,
-  [wranglerBin, "d1", "execute", databaseName, remote ? "--remote" : "--local", "--command", sql],
-  { stdio: "inherit" },
-);
+    ...event.wishes.map(
+      ([name, message]) =>
+        `INSERT INTO wishes (event_id, client_key, name, message)
+         SELECT id, ${values(guestKey(name), name, message)} ${created}`,
+    ),
 
-console.log("");
-console.log(`Seeded event: /e/${event.slug}`);
-console.log(`Manage URL:   /e/${event.slug}/manage#${manageToken}`);
-console.log("Save the manage URL now — the token is not stored anywhere else.");
-console.log("(If the event already existed, the token above is NOT valid for it.)");
+    ...event.songs.flatMap(([title, artist, suggestedBy, votes]) => [
+      `INSERT INTO songs (event_id, client_key, title, artist, suggested_by)
+       SELECT id, ${values(guestKey(suggestedBy ?? "anon"), title, artist, suggestedBy)} ${created}`,
+      ...Array.from(
+        { length: votes },
+        (_, i) =>
+          `INSERT INTO song_votes (song_id, voter_key)
+           SELECT songs.id, ${quote(`seed-voter:${i}`)} FROM songs JOIN events ON events.id = songs.event_id
+           WHERE events.slug = ${quote(event.slug)} AND events.creator_key = ${quote(creatorKey)} AND songs.title = ${quote(title)}`,
+      ),
+    ]),
+  ];
+}
+
+const seeded = demoEvents.map((event) => ({ event, manageToken: randomBytes(32).toString("base64url") }));
+const sql = seeded
+  .flatMap(({ event, manageToken }) => eventStatements(event, manageToken))
+  .map((statement) => `${statement.replaceAll(/\s+/g, " ")};`)
+  .join("\n");
+
+const directory = mkdtempSync(join(tmpdir(), "calendary-seed-"));
+const file = join(directory, "seed.sql");
+writeFileSync(file, sql);
+
+try {
+  // Invoke wrangler's JS entry point with the current Node binary instead of
+  // shelling out to `npx`: spawning .cmd shims without a shell fails on Windows.
+  const wranglerBin = createRequire(import.meta.url).resolve("wrangler/bin/wrangler.js");
+  execFileSync(
+    process.execPath,
+    [wranglerBin, "d1", "execute", DATABASE_NAME, remote ? "--remote" : "--local", "--yes", "--file", file],
+    { stdio: "inherit" },
+  );
+} finally {
+  rmSync(directory, { recursive: true });
+}
+
+console.log("\nManage URLs (shown only now; not valid for events that already existed):");
+for (const { event, manageToken } of seeded) {
+  console.log(`  ${event.type.padEnd(12)} /e/${event.slug}/manage#${manageToken}`);
+}
