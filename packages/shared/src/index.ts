@@ -1,0 +1,9 @@
+// API contracts shared by the worker and the web client.
+// Everything crossing the HTTP boundary is camelCase; database rows stay
+// snake_case and are converted by each API module's mapper.
+
+export * from "./errors";
+export * from "./events";
+export * from "./playlist";
+export * from "./rsvps";
+export * from "./wishes";

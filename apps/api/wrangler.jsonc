@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "calendary",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-10-11",
+  "routes": [{ "pattern": "calendary.dyorch.com", "custom_domain": true }],
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "calendary",
+      // Replace with the id printed by `wrangler d1 create calendary`.
+      "database_id": "REPLACE_WITH_YOUR_DATABASE_ID",
+      "migrations_dir": "../../migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

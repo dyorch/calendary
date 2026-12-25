@@ -1,0 +1,44 @@
+import { Hono } from "hono";
+import type { ApiErrorBody } from "@calendary/shared";
+import type { AppBindings } from "./core/env";
+import { ApiError } from "./core/errors";
+import { clientKey } from "./middleware/client-key";
+import { services } from "./middleware/services";
+import { eventsRoutes } from "./modules/events/events.routes";
+import { playlistRoutes } from "./modules/playlist/playlist.routes";
+import { rsvpsRoutes } from "./modules/rsvps/rsvps.routes";
+import { wishesRoutes } from "./modules/wishes/wishes.routes";
+
+const app = new Hono<AppBindings>()
+  .use("/api/*", clientKey, services)
+  .route("/api/events", eventsRoutes)
+  .route("/api/events/:slug/rsvps", rsvpsRoutes)
+  .route("/api/events/:slug/wishes", wishesRoutes)
+  .route("/api/events/:slug/songs", playlistRoutes);
+
+app.notFound((c) => {
+  const body: ApiErrorBody = { error: { code: "not_found" } };
+  return c.json(body, 404);
+});
+
+app.onError((err, c) => {
+  if (err instanceof ApiError) {
+    const body: ApiErrorBody = {
+      error: {
+        code: err.code,
+        ...(err.retryAfterSeconds !== undefined && { retryAfterSeconds: err.retryAfterSeconds }),
+        ...(err.fields !== undefined && { fields: err.fields }),
+      },
+    };
+    const headers =
+      err.retryAfterSeconds !== undefined
+        ? { "Retry-After": String(err.retryAfterSeconds) }
+        : undefined;
+    return c.json(body, err.status as 400, headers);
+  }
+  console.error("unhandled error", err);
+  const body: ApiErrorBody = { error: { code: "internal_error" } };
+  return c.json(body, 500);
+});
+
+export default app;
