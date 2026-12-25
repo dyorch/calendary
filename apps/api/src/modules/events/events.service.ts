@@ -30,6 +30,7 @@ export class EventService {
     const manageToken = generateToken();
     const row = await this.events.insert({
       slug: await this.uniqueSlug(input.title),
+      type: input.type,
       title: input.title,
       host_name: input.hostName,
       description: input.description ?? null,

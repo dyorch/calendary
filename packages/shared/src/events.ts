@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { EVENT_TYPES, type EventType } from "./event-types";
 import { dateString, honeypot, line, optionalHttpUrl, optionalLine, optionalParagraph } from "./fields";
 
 export const createEventSchema = z.object({
+  type: z.enum(EVENT_TYPES).default("general"),
   title: line(80),
   hostName: line(60),
   description: optionalParagraph(600),
@@ -20,6 +22,7 @@ export type CreateEventData = z.output<typeof createEventSchema>;
 
 export interface EventDto {
   slug: string;
+  type: EventType;
   title: string;
   hostName: string;
   description: string | null;
@@ -33,6 +36,7 @@ export interface EventDto {
 
 export interface EventSummaryDto {
   slug: string;
+  type: EventType;
   title: string;
   hostName: string;
   startsAt: string;

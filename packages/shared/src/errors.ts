@@ -6,6 +6,7 @@ export const API_ERROR_CODES = [
   "event_not_found",
   "wish_not_found",
   "song_not_found",
+  "playlist_unavailable",
   "already_voted",
   "rate_limited",
   "internal_error",

@@ -1,7 +1,10 @@
+import type { EventType } from "@calendary/shared";
+
 /** Mirrors the `events` table. Never crosses the HTTP boundary: see events.mapper. */
 export interface EventRow {
   id: number;
   slug: string;
+  type: EventType;
   title: string;
   host_name: string;
   description: string | null;
@@ -17,6 +20,7 @@ export interface EventRow {
 
 export interface NewEventRecord {
   slug: string;
+  type: EventType;
   title: string;
   host_name: string;
   description: string | null;
@@ -35,13 +39,14 @@ export class EventRepository {
   async insert(record: NewEventRecord): Promise<EventRow> {
     const row = await this.db
       .prepare(
-        `INSERT INTO events (slug, title, host_name, description, starts_at, venue,
+        `INSERT INTO events (slug, type, title, host_name, description, starts_at, venue,
                              address, maps_url, dress_code, manage_token_hash, creator_key)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          RETURNING *`,
       )
       .bind(
         record.slug,
+        record.type,
         record.title,
         record.host_name,
         record.description,

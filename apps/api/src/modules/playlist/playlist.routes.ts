@@ -1,27 +1,36 @@
-import { Hono } from "hono";
-import { songSchema } from "@calendary/shared";
+import { Hono, type Context } from "hono";
+import { EVENT_TYPE_CONFIG, songSchema } from "@calendary/shared";
 import type { AppBindings } from "../../core/env";
+import { notFound } from "../../core/errors";
 import { idParam, readForm, slugParam } from "../../core/http";
+import type { EventRow } from "../events/events.repository";
 import { requireManagedEvent } from "../manage/manage.guard";
+
+/** Loads the event in the URL; its type may not have a playlist at all. */
+async function requirePlaylistEvent(c: Context<AppBindings>): Promise<EventRow> {
+  const event = await c.var.services.events.requireRow(slugParam(c));
+  if (!EVENT_TYPE_CONFIG[event.type].playlist) throw notFound("playlist_unavailable");
+  return event;
+}
 
 export const playlistRoutes = new Hono<AppBindings>()
   .get("/", async (c) => {
-    const { events, playlist } = c.var.services;
-    const event = await events.requireRow(slugParam(c));
+    const { playlist } = c.var.services;
+    const event = await requirePlaylistEvent(c);
     return c.json({ songs: await playlist.list(event.id, c.var.clientKey) });
   })
   .post("/", async (c) => {
-    const { events, playlist } = c.var.services;
+    const { playlist } = c.var.services;
     const input = await readForm(c, songSchema);
     if (!input) return c.body(null, 204);
 
-    const event = await events.requireRow(slugParam(c));
+    const event = await requirePlaylistEvent(c);
     return c.json({ song: await playlist.suggest(event.id, c.var.clientKey, input) }, 201);
   })
   .post("/:id/votes", async (c) => {
-    const { events, playlist } = c.var.services;
+    const { playlist } = c.var.services;
     const songId = idParam(c);
-    const event = await events.requireRow(slugParam(c));
+    const event = await requirePlaylistEvent(c);
     return c.json({ song: await playlist.vote(event.id, songId, c.var.clientKey) }, 201);
   })
   .delete("/:id", async (c) => {

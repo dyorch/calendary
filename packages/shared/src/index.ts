@@ -3,6 +3,7 @@
 // snake_case and are converted by each API module's mapper.
 
 export * from "./errors";
+export * from "./event-types";
 export * from "./events";
 export * from "./playlist";
 export * from "./rsvps";
