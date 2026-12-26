@@ -81,14 +81,18 @@ npm run typecheck # api, web and shared, strict mode
 
 ## Deploy
 
+The live site is built by Cloudflare from this repo: every push to `main` runs `npm run build` and then `npm run release`, which applies pending migrations and deploys.
+
+To deploy your own copy, use your `database_id` and domain in `apps/api/wrangler.jsonc`, and then:
+
 ```bash
 cd apps/api
 npx wrangler login
-npx wrangler d1 create calendary           # paste database_id into apps/api/wrangler.jsonc
+npx wrangler d1 create calendary           # prints the database_id
 npx wrangler secret put CLIENT_KEY_SALT    # any long random string
 cd ../..
-npm run db:migrate:remote
-npm run deploy
+npm run build
+npm run release
 npm run db:seed:remote                     # optional: demo events
 ```
 

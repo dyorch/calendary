@@ -13,8 +13,9 @@
     {
       "binding": "DB",
       "database_name": "calendary",
-      // Replace with the id printed by `wrangler d1 create calendary`.
-      "database_id": "REPLACE_WITH_YOUR_DATABASE_ID",
+      // An identifier, not a credential. To deploy your own copy, use the id
+      // printed by `wrangler d1 create calendary`.
+      "database_id": "a702b99a-a74b-4846-be76-4de52c399a23",
       "migrations_dir": "../../migrations"
     }
   ],
