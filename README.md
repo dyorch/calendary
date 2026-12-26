@@ -81,7 +81,7 @@ npm run typecheck # api, web and shared, strict mode
 
 ## Deploy
 
-The live site is built by Cloudflare from this repo: every push to `main` runs `npm run build` and then `npm run release`, which applies pending migrations and deploys.
+The live site is built by Cloudflare from this repo: every push to `main` runs `npm run build` and then `npm run release`, which applies pending migrations, deploys and, the first time, creates the `CLIENT_KEY_SALT` secret with a random value.
 
 To deploy your own copy, use your `database_id` and domain in `apps/api/wrangler.jsonc`, and then:
 
@@ -89,7 +89,6 @@ To deploy your own copy, use your `database_id` and domain in `apps/api/wrangler
 cd apps/api
 npx wrangler login
 npx wrangler d1 create calendary           # prints the database_id
-npx wrangler secret put CLIENT_KEY_SALT    # any long random string
 cd ../..
 npm run build
 npm run release

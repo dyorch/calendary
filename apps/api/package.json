@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "secrets:ensure": "node scripts/ensure-salt.mjs",
     "db:migrate": "wrangler d1 migrations apply calendary --local",
     "db:migrate:remote": "wrangler d1 migrations apply calendary --remote",
     "db:seed": "node scripts/seed.mjs",
