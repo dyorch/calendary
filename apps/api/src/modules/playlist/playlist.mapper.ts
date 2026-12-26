@@ -9,6 +9,8 @@ export function toSongDto(row: SongWithVotesRow): SongDto {
     title: row.title,
     artist: row.artist,
     suggestedBy: row.suggested_by,
+    spotifyId: row.spotify_id,
+    imageUrl: row.image_url,
     votes: row.votes,
     createdAt: row.created_at,
   };

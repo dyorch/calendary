@@ -5,7 +5,7 @@ import { ApiError } from "./errors";
 
 type FormSchema = z.ZodType<{ website?: string | undefined }>;
 
-function parseBody<S extends z.ZodType>(schema: S, data: unknown): z.output<S> {
+export function parseBody<S extends z.ZodType>(schema: S, data: unknown): z.output<S> {
   const result = schema.safeParse(data);
   if (!result.success) {
     const fields = [...new Set(result.error.issues.map((i) => String(i.path[0] ?? "")))];
@@ -22,10 +22,12 @@ export async function readForm<S extends FormSchema>(
   c: Context<AppBindings>,
   schema: S,
 ): Promise<z.output<S> | null> {
-  const input = parseBody(schema, await c.req.json().catch(() => ({})));
+  const input = parseBody(schema, await readJson(c));
   const isBot = (input.website ?? "").trim() !== "";
   return isBot ? null : input;
 }
+
+export const readJson = (c: Context<AppBindings>): Promise<unknown> => c.req.json().catch(() => ({}));
 
 export function slugParam(c: Context<AppBindings>): string {
   return c.req.param("slug") ?? "";

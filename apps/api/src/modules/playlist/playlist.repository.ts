@@ -6,6 +6,8 @@ export interface SongRow {
   title: string;
   artist: string | null;
   suggested_by: string | null;
+  spotify_id: string | null;
+  image_url: string | null;
   created_at: string;
 }
 
@@ -13,25 +15,46 @@ export interface SongWithVotesRow extends SongRow {
   votes: number;
 }
 
+export interface NewSongRecord {
+  event_id: number;
+  client_key: string;
+  title: string;
+  artist: string | null;
+  suggested_by: string | null;
+  spotify_id: string | null;
+  image_url: string | null;
+}
+
 export class PlaylistRepository {
   constructor(private readonly db: D1Database) {}
 
-  async insert(
-    eventId: number,
-    clientKey: string,
-    title: string,
-    artist: string | null,
-    suggestedBy: string | null,
-  ): Promise<SongRow> {
-    const row = await this.db
+  /** Returns null when the event already has that Spotify track (unique index). */
+  insert(record: NewSongRecord): Promise<SongRow | null> {
+    return this.db
       .prepare(
-        `INSERT INTO songs (event_id, client_key, title, artist, suggested_by)
-         VALUES (?, ?, ?, ?, ?) RETURNING *`,
+        `INSERT INTO songs (event_id, client_key, title, artist, suggested_by, spotify_id, image_url)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT DO NOTHING
+         RETURNING *`,
       )
-      .bind(eventId, clientKey, title, artist, suggestedBy)
+      .bind(
+        record.event_id,
+        record.client_key,
+        record.title,
+        record.artist,
+        record.suggested_by,
+        record.spotify_id,
+        record.image_url,
+      )
       .first<SongRow>();
-    if (!row) throw new Error("song insert returned no row");
-    return row;
+  }
+
+  async hasTrack(eventId: number, spotifyId: string): Promise<boolean> {
+    const row = await this.db
+      .prepare("SELECT 1 AS present FROM songs WHERE event_id = ? AND spotify_id = ?")
+      .bind(eventId, spotifyId)
+      .first<{ present: number }>();
+    return row !== null;
   }
 
   async listWithVotes(eventId: number, limit: number): Promise<SongWithVotesRow[]> {

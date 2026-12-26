@@ -1,10 +1,13 @@
-import type { EventType } from "@calendary/shared";
+import type { EventStyle, EventType, EventVisibility } from "@calendary/shared";
 
 /** Mirrors the `events` table. Never crosses the HTTP boundary: see events.mapper. */
 export interface EventRow {
   id: number;
   slug: string;
   type: EventType;
+  style: EventStyle;
+  color: string;
+  visibility: EventVisibility;
   title: string;
   host_name: string;
   description: string | null;
@@ -15,12 +18,16 @@ export interface EventRow {
   dress_code: string | null;
   manage_token_hash: string;
   creator_key: string;
+  cover_id: string | null;
   created_at: string;
 }
 
 export interface NewEventRecord {
   slug: string;
   type: EventType;
+  style: EventStyle;
+  color: string;
+  visibility: EventVisibility;
   title: string;
   host_name: string;
   description: string | null;
@@ -39,14 +46,18 @@ export class EventRepository {
   async insert(record: NewEventRecord): Promise<EventRow> {
     const row = await this.db
       .prepare(
-        `INSERT INTO events (slug, type, title, host_name, description, starts_at, venue,
-                             address, maps_url, dress_code, manage_token_hash, creator_key)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO events (slug, type, style, color, visibility, title, host_name, description,
+                             starts_at, venue, address, maps_url, dress_code,
+                             manage_token_hash, creator_key)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          RETURNING *`,
       )
       .bind(
         record.slug,
         record.type,
+        record.style,
+        record.color,
+        record.visibility,
         record.title,
         record.host_name,
         record.description,
@@ -75,9 +86,21 @@ export class EventRepository {
     return row !== null;
   }
 
-  async listUpcoming(nowIso: string, limit: number): Promise<EventRow[]> {
+  async setVisibility(id: number, visibility: EventVisibility): Promise<void> {
+    await this.db.prepare("UPDATE events SET visibility = ? WHERE id = ?").bind(visibility, id).run();
+  }
+
+  async setCover(id: number, coverId: string | null): Promise<void> {
+    await this.db.prepare("UPDATE events SET cover_id = ? WHERE id = ?").bind(coverId, id).run();
+  }
+
+  async listUpcomingPublic(nowIso: string, limit: number): Promise<EventRow[]> {
     const { results } = await this.db
-      .prepare("SELECT * FROM events WHERE starts_at >= ? ORDER BY starts_at ASC LIMIT ?")
+      .prepare(
+        `SELECT * FROM events
+         WHERE visibility = 'public' AND starts_at >= ?
+         ORDER BY starts_at ASC LIMIT ?`,
+      )
       .bind(nowIso, limit)
       .all<EventRow>();
     return results;

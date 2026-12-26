@@ -46,5 +46,12 @@ export const optionalHttpUrl = (max: number) =>
 export const dateString = () =>
   z.string().min(1).refine((v) => Number.isFinite(Date.parse(v)));
 
+/** `#RRGGBB`, stored in upper case. */
+export const hexColor = () =>
+  z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .transform((v) => v.toUpperCase());
+
 /** Hidden form field; real users never fill it. */
 export const honeypot = z.string().optional();

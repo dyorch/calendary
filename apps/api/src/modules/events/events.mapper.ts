@@ -2,12 +2,17 @@
 // Sensitive columns (manage_token_hash, creator_key) never leave here.
 
 import type { EventDto, EventSummaryDto } from "@calendary/shared";
+import { apiPaths } from "../../core/paths";
 import type { EventRow } from "./events.repository";
 
 export function toEventDto(row: EventRow): EventDto {
   return {
     slug: row.slug,
     type: row.type,
+    style: row.style,
+    color: row.color,
+    visibility: row.visibility,
+    coverUrl: row.cover_id && apiPaths.cover(row.cover_id),
     title: row.title,
     hostName: row.host_name,
     description: row.description,
@@ -24,10 +29,11 @@ export function toEventSummaryDto(row: EventRow): EventSummaryDto {
   return {
     slug: row.slug,
     type: row.type,
+    style: row.style,
+    color: row.color,
     title: row.title,
     hostName: row.host_name,
     startsAt: row.starts_at,
     venue: row.venue,
-    dressCode: row.dress_code,
   };
 }

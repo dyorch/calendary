@@ -1,6 +1,15 @@
 import { z } from "zod";
 import { EVENT_TYPES, type EventType } from "./event-types";
-import { dateString, honeypot, line, optionalHttpUrl, optionalLine, optionalParagraph } from "./fields";
+import {
+  dateString,
+  hexColor,
+  honeypot,
+  line,
+  optionalHttpUrl,
+  optionalLine,
+  optionalParagraph,
+} from "./fields";
+import { EVENT_STYLES, EVENT_VISIBILITIES, type EventStyle, type EventVisibility } from "./styles";
 
 /** Maximum lengths, used by the schema and by the form inputs. */
 export const EVENT_LIMITS = {
@@ -15,6 +24,10 @@ export const EVENT_LIMITS = {
 
 export const createEventSchema = z.object({
   type: z.enum(EVENT_TYPES).default("general"),
+  /** Without a style or a color, the page takes the ones its type suggests. */
+  style: z.enum(EVENT_STYLES).optional(),
+  color: hexColor().optional(),
+  visibility: z.enum(EVENT_VISIBILITIES).default("private"),
   title: line(EVENT_LIMITS.title),
   hostName: line(EVENT_LIMITS.hostName),
   description: optionalParagraph(EVENT_LIMITS.description),
@@ -26,6 +39,11 @@ export const createEventSchema = z.object({
   website: honeypot,
 });
 
+/** The only thing about a published event its creator can change, besides the cover. */
+export const updateEventSchema = z.object({ visibility: z.enum(EVENT_VISIBILITIES) });
+
+export type UpdateEventInput = z.input<typeof updateEventSchema>;
+
 /** What the client sends. */
 export type CreateEventInput = z.input<typeof createEventSchema>;
 /** What the services receive once the body has been validated and normalized. */
@@ -34,6 +52,11 @@ export type CreateEventData = z.output<typeof createEventSchema>;
 export interface EventDto {
   slug: string;
   type: EventType;
+  style: EventStyle;
+  color: string;
+  visibility: EventVisibility;
+  /** Path of the cover photo, or null to show the drawing of the style. */
+  coverUrl: string | null;
   title: string;
   hostName: string;
   description: string | null;
@@ -48,11 +71,12 @@ export interface EventDto {
 export interface EventSummaryDto {
   slug: string;
   type: EventType;
+  style: EventStyle;
+  color: string;
   title: string;
   hostName: string;
   startsAt: string;
   venue: string | null;
-  dressCode: string | null;
 }
 
 export interface CreateEventResult {

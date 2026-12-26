@@ -1,10 +1,12 @@
 import { Hono } from "hono";
-import { createEventSchema } from "@calendary/shared";
+import { COVER_MAX_BYTES, createEventSchema, updateEventSchema } from "@calendary/shared";
 import { EDGE_TTL } from "../../core/config";
 import { publicRead, purge } from "../../core/edge-cache";
 import type { AppBindings } from "../../core/env";
-import { readForm, slugParam } from "../../core/http";
+import { ApiError } from "../../core/errors";
+import { parseBody, readForm, readJson, slugParam } from "../../core/http";
 import { apiPaths } from "../../core/paths";
+import { requireManagedEvent } from "../manage/manage.guard";
 
 export const eventsRoutes = new Hono<AppBindings>()
   .get("/", publicRead(EDGE_TTL.upcomingEvents), async (c) =>
@@ -20,4 +22,25 @@ export const eventsRoutes = new Hono<AppBindings>()
   })
   .get("/:slug", publicRead(EDGE_TTL.event), async (c) =>
     c.json({ event: await c.var.services.events.getBySlug(slugParam(c)) }),
-  );
+  )
+  .patch("/:slug", async (c) => {
+    const current = await requireManagedEvent(c);
+    const { visibility } = parseBody(updateEventSchema, await readJson(c));
+    const event = await c.var.services.events.setVisibility(current, visibility);
+    await purge(c, apiPaths.event(event.slug), apiPaths.events());
+    return c.json({ event });
+  })
+  // The body is the image itself. It comes after creating the event, with its
+  // manage token, so nobody can fill the bucket without owning an event.
+  .put("/:slug/cover", async (c) => {
+    const current = await requireManagedEvent(c);
+    if (Number(c.req.header("content-length")) > COVER_MAX_BYTES) throw new ApiError(413, "cover_too_large");
+    const event = await c.var.services.events.setCover(current, await c.req.arrayBuffer());
+    await purge(c, apiPaths.event(event.slug));
+    return c.json({ event });
+  })
+  .delete("/:slug/cover", async (c) => {
+    const event = await c.var.services.events.removeCover(await requireManagedEvent(c));
+    await purge(c, apiPaths.event(event.slug));
+    return c.json({ event });
+  });

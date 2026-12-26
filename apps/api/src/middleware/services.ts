@@ -4,6 +4,6 @@ import { createServices } from "../services";
 
 /** Exposes the services to every handler as `c.var.services`. */
 export const services = createMiddleware<AppBindings>(async (c, next) => {
-  c.set("services", createServices(c.env.DB));
+  c.set("services", createServices(c.env));
   await next();
 });

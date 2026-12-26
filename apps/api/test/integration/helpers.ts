@@ -17,6 +17,21 @@ export function post(path: string, body: unknown, ip: string, headers: Record<st
   });
 }
 
+/** `body` goes as is, for uploads and partial updates. */
+export function send(
+  method: "PUT" | "PATCH",
+  path: string,
+  body: BodyInit,
+  ip: string,
+  headers: Record<string, string> = {},
+) {
+  return SELF.fetch(`${BASE}${path}`, {
+    method,
+    headers: { "CF-Connecting-IP": ip, ...headers },
+    body,
+  });
+}
+
 export function del(path: string, ip: string, headers: Record<string, string> = {}) {
   return SELF.fetch(`${BASE}${path}`, {
     method: "DELETE",
@@ -35,6 +50,7 @@ export function eventPayload(overrides: Partial<CreateEventInput> = {}): CreateE
     startsAt: futureIso(),
     venue: "The Roof",
     dressCode: "Smart casual",
+    visibility: "public",
     ...overrides,
   };
 }
