@@ -1,85 +1,45 @@
-/* Design tokens. "paper" is the default; the other themes redefine the same
-   colors and are applied on event pages (see modules/events/lib/event-theme).
-   Every text color keeps a contrast of 4.5:1 or more on both backgrounds. */
+/* Design tokens. These are the colors of Calendary itself (home, create and
+   manage pages). Event pages redefine them inline, from the color their creator
+   picked: see modules/looks/lib/palette.ts. */
 
 :root {
-  --paper: #f5f0e6;
-  --paper-raised: #fdfaf3;
-  --ink: #1c1a16;
-  --ink-soft: #57513f;
-  --ink-faint: #6e6755;
-  --hairline: #d8cfba;
-  --accent: #8a3620;
-  --danger: #a02020;
-  --on-accent: #f5f0e6;
+  --ground: #f6f2fd;
+  --panel: #ffffff;
+  --ink: #35126b;
+  --main: #d91e6e;
+  --main-soft: #fce6ef;
+  --on-main: #ffffff;
+  --accent: #ffc93c;
+  --deep: #35126b;
+  --tint: #b79ceb;
+  --line: #ddd0f5;
+  --soft: #f3edfc;
+  --cta: #35126b;
+  --on-cta: #ffffff;
+  --danger: #b3143a;
 
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-body:
-    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-title: "Bagel Fat One", "Arial Black", sans-serif;
+  --font-digits: var(--font-title);
+  --font-body: "Rubik", "Segoe UI", Arial, sans-serif;
+  --title-weight: 400;
 
-  --size-xs: 0.75rem;
-  --size-sm: 0.875rem;
-  --size-md: 1rem;
-  --size-lg: 1.25rem;
-  --size-xl: clamp(1.7rem, 3.5vw, 2.4rem);
-  --size-hero: clamp(2.6rem, 7vw, 4.8rem);
+  --text-sm: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
 
+  /* Spacing: multiples of 4. */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2.5rem;
-  --space-6: 4rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+  --space-8: 4rem;
+  --block-padding: clamp(1.25rem, 2.8vw, 2.5rem);
 
-  --radius: 2px;
-  --measure: 68rem;
-}
-
-/* Any event whose dress code is black. */
-:root[data-theme="noir"] {
-  --paper: #131110;
-  --paper-raised: #1c1917;
-  --ink: #efe9db;
-  --ink-soft: #b3aa97;
-  --ink-faint: #938b79;
-  --hairline: #33302b;
-  --accent: #c9a35c;
-  --danger: #f0897c;
-  --on-accent: #131110;
-}
-
-/* Baby showers and baptisms: pale blue with a coral accent. */
-:root[data-theme="soft"] {
-  --paper: #eaf2f4;
-  --paper-raised: #fafdfd;
-  --ink: #1e2e36;
-  --ink-soft: #48606c;
-  --ink-faint: #5a6f7a;
-  --hairline: #c8d9de;
-  --accent: #a8452f;
-  --on-accent: #fafdfd;
-}
-
-/* Weddings, anniversaries and quinceañeras: ivory, deep green and old gold. */
-:root[data-theme="elegant"] {
-  --paper: #f6f3ea;
-  --paper-raised: #fffdf6;
-  --ink: #1b2f28;
-  --ink-soft: #465a51;
-  --ink-faint: #5f6e66;
-  --hairline: #d9d2bb;
-  --accent: #7d5b1b;
-  --on-accent: #fffdf6;
-}
-
-/* Graduations: warm yellow with a raspberry accent. */
-:root[data-theme="festive"] {
-  --paper: #fdf0d0;
-  --paper-raised: #fffaec;
-  --ink: #2b1a33;
-  --ink-soft: #5c4664;
-  --ink-faint: #6f5977;
-  --hairline: #ead6a4;
-  --accent: #a81e52;
-  --on-accent: #fffaec;
+  --radius: 0.75rem;
+  --radius-block: 1.5rem;
+  --border: 2px;
 }

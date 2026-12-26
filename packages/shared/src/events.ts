@@ -73,6 +73,7 @@ export interface EventSummaryDto {
   type: EventType;
   style: EventStyle;
   color: string;
+  coverUrl: string | null;
   title: string;
   hostName: string;
   startsAt: string;

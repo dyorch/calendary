@@ -4,7 +4,9 @@ import "./i18n";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/components.css";
-import "./styles/layout.css";
+import "./styles/site.css";
+import "./styles/event.css";
+import "./styles/looks.css";
 import { App } from "./app/App";
 import { AppProviders } from "./app/AppProviders";
 

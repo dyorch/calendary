@@ -15,36 +15,35 @@ export function GuestList({ rsvps, summary }: GuestListProps) {
   ];
 
   return (
-    <>
-      <section className="section">
-        <h2>{t("manage.summaryTitle")}</h2>
-        <div className="detail-grid">
-          {totals.map((total) => (
-            <div key={total.label} className="card detail">
-              <p className="eyebrow">{total.label}</p>
-              <p className="detail__main">{total.value}</p>
-            </div>
+    <section className="manage-section">
+      <h2>{t("manage.rsvpListTitle")}</h2>
+      <dl className="totals">
+        {totals.map((total) => (
+          <div key={total.label} className="totals__item">
+            <dt>{total.label}</dt>
+            <dd>{total.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {rsvps.length === 0 ? (
+        <p>{t("manage.rsvpEmpty")}</p>
+      ) : (
+        <ul className="rows">
+          {rsvps.map((rsvp) => (
+            <li key={rsvp.id} className="row">
+              <div className="row__text">
+                <strong>{rsvp.name}</strong>
+                {rsvp.message && <span>{rsvp.message}</span>}
+              </div>
+              <span>
+                {rsvp.attending
+                  ? t("manage.comes", { count: rsvp.guests })
+                  : t("manage.doesNotCome")}
+              </span>
+            </li>
           ))}
-        </div>
-      </section>
-
-      <section className="section">
-        <h2>{t("manage.rsvpListTitle")}</h2>
-        {rsvps.length === 0 ? (
-          <p className="empty-state">{t("manage.rsvpEmpty")}</p>
-        ) : (
-          <ul className="manage-list">
-            {rsvps.map((rsvp) => (
-              <li key={rsvp.id} className="card manage-row">
-                <span className="manage-row__name">{rsvp.name}</span>
-                <span className="badge">{rsvp.attending ? t("manage.yes") : t("manage.no")}</span>
-                {rsvp.guests > 0 && <span>+{rsvp.guests}</span>}
-                {rsvp.message && <span className="manage-row__message">{rsvp.message}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </>
+        </ul>
+      )}
+    </section>
   );
 }

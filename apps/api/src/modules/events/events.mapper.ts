@@ -5,6 +5,8 @@ import type { EventDto, EventSummaryDto } from "@calendary/shared";
 import { apiPaths } from "../../core/paths";
 import type { EventRow } from "./events.repository";
 
+const coverUrl = (row: EventRow) => row.cover_id && apiPaths.cover(row.cover_id);
+
 export function toEventDto(row: EventRow): EventDto {
   return {
     slug: row.slug,
@@ -12,7 +14,7 @@ export function toEventDto(row: EventRow): EventDto {
     style: row.style,
     color: row.color,
     visibility: row.visibility,
-    coverUrl: row.cover_id && apiPaths.cover(row.cover_id),
+    coverUrl: coverUrl(row),
     title: row.title,
     hostName: row.host_name,
     description: row.description,
@@ -31,6 +33,7 @@ export function toEventSummaryDto(row: EventRow): EventSummaryDto {
     type: row.type,
     style: row.style,
     color: row.color,
+    coverUrl: coverUrl(row),
     title: row.title,
     hostName: row.host_name,
     startsAt: row.starts_at,

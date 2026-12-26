@@ -15,7 +15,7 @@ export function UnlockForm({ onUnlock }: { onUnlock: (token: string) => void }) 
   const submit = handleSubmit(({ token }) => onUnlock(token));
 
   return (
-    <form className="card form-inline" onSubmit={(e) => void submit(e)} noValidate>
+    <form className="form" onSubmit={(e) => void submit(e)} noValidate>
       <TextField
         label={t("manage.tokenPrompt")}
         grow

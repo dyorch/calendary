@@ -24,7 +24,7 @@ export function WishForm({ slug }: { slug: string }) {
   return (
     <>
       {postWish.isError && <ErrorNotice error={postWish.error} />}
-      <form className="card form-inline" onSubmit={(e) => void submit(e)} noValidate>
+      <form className="form form--row" onSubmit={(e) => void submit(e)} noValidate>
         <TextField
           label={t("wishes.name")}
           error={errors.name}

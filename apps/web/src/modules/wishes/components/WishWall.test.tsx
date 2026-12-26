@@ -24,12 +24,12 @@ describe("WishWall", () => {
 
     await user.type(screen.getByLabelText("Your name"), "Ana");
     await user.type(screen.getByLabelText("Your message"), "Second");
-    await user.click(screen.getByRole("button", { name: "Post message" }));
+    await user.click(screen.getByRole("button", { name: "Leave message" }));
 
     await screen.findByText("Second");
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Second— Ana",
-      "First— Ana",
+      "SecondAna",
+      "FirstAna",
     ]);
     expect(screen.getByLabelText<HTMLInputElement>("Your name").value).toBe("Ana");
     expect(screen.getByLabelText<HTMLTextAreaElement>("Your message").value).toBe("");
@@ -47,7 +47,7 @@ describe("WishWall", () => {
     await user.type(screen.getByLabelText("Your name"), "Bot");
     await user.type(screen.getByLabelText("Your message"), "Spam");
     await user.type(container.querySelector(".hp-field")!, "http://spam.example");
-    await user.click(screen.getByRole("button", { name: "Post message" }));
+    await user.click(screen.getByRole("button", { name: "Leave message" }));
 
     await waitFor(() => expect(calls.some((call) => call.route === POST)).toBe(true));
     expect(calls.find((call) => call.route === POST)?.body).toMatchObject({
@@ -62,7 +62,7 @@ describe("WishWall", () => {
     renderWall();
     await screen.findByText(/No messages yet/);
 
-    await user.click(screen.getByRole("button", { name: "Post message" }));
+    await user.click(screen.getByRole("button", { name: "Leave message" }));
 
     expect(await screen.findAllByText("Fill in this field.")).toHaveLength(2);
     expect(screen.getByLabelText("Your name").getAttribute("aria-invalid")).toBe("true");
@@ -83,5 +83,17 @@ describe("WishWall", () => {
 
     await user.click(await screen.findByRole("button", { name: "Try again" }));
     await screen.findByText("Recovered");
+  });
+
+  it("keeps long walls short until somebody asks for the rest", async () => {
+    const wishes = Array.from({ length: 9 }, (_, i) => wish(i, `Message ${i}`));
+    mockApi({ [LIST]: () => json({ wishes }) });
+    const user = userEvent.setup();
+    renderWall();
+
+    await screen.findByText("Message 0");
+    expect(screen.getAllByRole("listitem")).toHaveLength(6);
+    await user.click(screen.getByRole("button", { name: "See all 9 messages" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(9);
   });
 });

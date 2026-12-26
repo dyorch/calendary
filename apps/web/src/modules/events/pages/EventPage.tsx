@@ -1,57 +1,69 @@
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
-import { EVENT_TYPE_CONFIG } from "@calendary/shared";
+import { Link, useParams } from "react-router-dom";
+import { EVENT_TYPE_CONFIG, type EventDto } from "@calendary/shared";
+import { Ground, LookProvider, Ornament } from "@/modules/looks";
 import { Playlist } from "@/modules/playlist";
-import { RsvpSection } from "@/modules/rsvps";
+import { GoingCard, RsvpSection } from "@/modules/rsvps";
 import { WishWall } from "@/modules/wishes";
 import { NotFoundPage } from "@/shared/components/NotFoundPage";
 import { QueryState } from "@/shared/components/QueryState";
-import { formatEventDate, formatEventTime } from "@/shared/lib/format-date";
+import { SiteHeader } from "@/shared/components/SiteHeader";
+import { SitePage } from "@/shared/components/SitePage";
+import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import { ApiRequestError } from "@/shared/lib/http";
 import { Countdown } from "../components/Countdown";
 import { EventDetails } from "../components/EventDetails";
+import { EventHero } from "../components/EventHero";
 import { useEvent } from "../hooks/useEvent";
-import { useEventTheme } from "../hooks/useEventTheme";
-import { CONFETTI_COLORS, resolveTheme } from "../lib/event-theme";
 
-export function EventPage() {
+export default function EventPage() {
   const { slug = "" } = useParams();
-  const { t, i18n } = useTranslation();
-  const language = i18n.resolvedLanguage ?? "es";
   const query = useEvent(slug);
-  const event = query.data;
-  const theme = event ? resolveTheme(event) : null;
-  useEventTheme(theme);
+  useDocumentTitle(query.data?.title);
 
   if (query.error instanceof ApiRequestError && query.error.status === 404) return <NotFoundPage />;
-  if (!event || !theme) {
-    return (
-      <main className="container section">
+  if (query.data) return <EventView event={query.data} />;
+  return (
+    <SitePage>
+      <main className="wrap page-body">
         <QueryState query={query}>{() => null}</QueryState>
       </main>
-    );
-  }
+    </SitePage>
+  );
+}
+
+/** Same structure for every event; the look decides how it is dressed. */
+function EventView({ event }: { event: EventDto }) {
+  const { t } = useTranslation();
+  const { slug, type, style, color } = event;
 
   return (
-    <main>
-      <section className="event-hero">
-        <div className="container">
-          <p className="eyebrow">
-            {t(`eventTypes.${event.type}.label`)} · {t("details.hostedBy")} {event.hostName}
-          </p>
-          <h1 className="hero__title">{event.title}</h1>
-          <p className="event-hero__date">
-            {formatEventDate(event.startsAt, language)} · {formatEventTime(event.startsAt, language)}
-          </p>
-          {event.description && <p className="event-hero__description">{event.description}</p>}
-          <Countdown startsAt={event.startsAt} confettiColors={CONFETTI_COLORS[theme]} />
-        </div>
-      </section>
-
-      <EventDetails event={event} />
-      <RsvpSection slug={event.slug} />
-      <WishWall slug={event.slug} title={t(`eventTypes.${event.type}.wallTitle`)} />
-      {EVENT_TYPE_CONFIG[event.type].playlist && <Playlist slug={event.slug} />}
-    </main>
+    <LookProvider type={type} style={style} color={color} className="event">
+      {event.visibility === "private" && <meta name="robots" content="noindex" />}
+      <Ground />
+      <Ornament edge="top" />
+      <div className="wrap event__content">
+        <SiteHeader />
+        <main>
+          <EventHero event={event} />
+          <Countdown startsAt={event.startsAt} />
+          <EventDetails event={event}>
+            <GoingCard slug={slug} />
+          </EventDetails>
+          <div className="event__guests">
+            <RsvpSection slug={slug} />
+            <WishWall slug={slug} title={t(`eventTypes.${type}.wallTitle`)} />
+          </div>
+          {EVENT_TYPE_CONFIG[type].playlist && <Playlist slug={slug} coverUrl={event.coverUrl} />}
+        </main>
+        <footer className="event-footer">
+          <span>{t("footer.madeWith")}</span>
+          <Link className="text-link" to="/create">
+            {t("footer.makeYours")}
+          </Link>
+        </footer>
+      </div>
+      <Ornament edge="bottom" />
+    </LookProvider>
   );
 }

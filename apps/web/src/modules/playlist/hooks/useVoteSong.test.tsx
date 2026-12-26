@@ -9,7 +9,7 @@ const song = (id: number, votes: number): SongDto => ({
   id,
   title: `Song ${id}`,
   artist: null,
-  suggestedBy: null,
+  suggestedBy: null, spotifyId: null, imageUrl: null,
   votes,
   createdAt: `2027-01-0${id}T00:00:00Z`,
 });

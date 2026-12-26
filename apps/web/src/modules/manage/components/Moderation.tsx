@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { EVENT_TYPE_CONFIG } from "@calendary/shared";
-import { useEvent } from "@/modules/events";
+import { EVENT_TYPE_CONFIG, type EventDto } from "@calendary/shared";
 import { useRemoveSong, useSongs } from "@/modules/playlist";
 import { useRemoveWish, useWishes } from "@/modules/wishes";
 import { ErrorNotice } from "@/shared/components/ErrorNotice";
@@ -21,15 +20,15 @@ function ModerationList<T extends { id: number }>({
   children,
 }: ModerationListProps<T>) {
   const { t } = useTranslation();
-  if (items.length === 0) return <p className="empty-state">{t("manage.moderationEmpty")}</p>;
+  if (items.length === 0) return <p>{t("manage.moderationEmpty")}</p>;
 
   return (
-    <ul className="manage-list">
+    <ul className="rows">
       {items.map((item) => (
-        <li key={item.id} className="card manage-row">
-          <span className="manage-row__message">{children(item)}</span>
+        <li key={item.id} className="row">
+          <div className="row__text">{children(item)}</div>
           <button
-            className="btn btn--small"
+            className="btn btn--outline"
             type="button"
             disabled={isRemoving(item.id)}
             onClick={() => onRemove(item.id)}
@@ -42,10 +41,10 @@ function ModerationList<T extends { id: number }>({
   );
 }
 
-export function Moderation({ slug, token }: { slug: string; token: string }) {
+export function Moderation({ event, token }: { event: EventDto; token: string }) {
   const { t } = useTranslation();
-  const { data: event } = useEvent(slug);
-  const hasPlaylist = event !== undefined && EVENT_TYPE_CONFIG[event.type].playlist;
+  const { slug } = event;
+  const hasPlaylist = EVENT_TYPE_CONFIG[event.type].playlist;
 
   const wishes = useWishes(slug);
   const songs = useSongs(slug, { enabled: hasPlaylist });
@@ -54,7 +53,7 @@ export function Moderation({ slug, token }: { slug: string; token: string }) {
   const error = removeWish.error ?? removeSong.error;
 
   return (
-    <section className="section">
+    <section className="manage-section">
       <h2>{t("manage.moderationTitle")}</h2>
       {error && <ErrorNotice error={error} />}
 
@@ -66,7 +65,12 @@ export function Moderation({ slug, token }: { slug: string; token: string }) {
             isRemoving={(id) => removeWish.isPending && removeWish.variables === id}
             onRemove={(id) => removeWish.mutate(id)}
           >
-            {(wish) => `${wish.message} — ${wish.name}`}
+            {(wish) => (
+              <>
+                <strong>{wish.name}</strong>
+                <span>{wish.message}</span>
+              </>
+            )}
           </ModerationList>
         )}
       </QueryState>
@@ -81,7 +85,12 @@ export function Moderation({ slug, token }: { slug: string; token: string }) {
                 isRemoving={(id) => removeSong.isPending && removeSong.variables === id}
                 onRemove={(id) => removeSong.mutate(id)}
               >
-                {(song) => (song.artist ? `${song.title} — ${song.artist}` : song.title)}
+                {(song) => (
+                  <>
+                    <strong>{song.title}</strong>
+                    {song.artist && <span>{song.artist}</span>}
+                  </>
+                )}
               </ModerationList>
             )}
           </QueryState>

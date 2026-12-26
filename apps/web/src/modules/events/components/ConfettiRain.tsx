@@ -15,7 +15,7 @@ const PIECES = 140;
 const DURATION_MS = 9_000;
 
 /** Lightweight canvas confetti; skipped entirely under prefers-reduced-motion. */
-export function Confetti({ colors }: { colors: string[] }) {
+export function ConfettiRain({ colors }: { colors: string[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export function Confetti({ colors }: { colors: string[] }) {
     resize();
     window.addEventListener("resize", resize);
 
-    const palette = colors.length > 0 ? colors : ["#c9a35c"];
+    const palette = colors.length > 0 ? colors : ["#ffffff"];
     const pieces: Piece[] = Array.from({ length: PIECES }, () => ({
       x: Math.random() * canvas.width,
       y: -Math.random() * canvas.height * 0.5,
@@ -40,7 +40,7 @@ export function Confetti({ colors }: { colors: string[] }) {
       tiltSpeed: 0.05 + Math.random() * 0.1,
       fallSpeed: 1.2 + Math.random() * 2.4,
       drift: -0.8 + Math.random() * 1.6,
-      color: palette[Math.floor(Math.random() * palette.length)] ?? "#c9a35c",
+      color: palette[Math.floor(Math.random() * palette.length)] ?? "#ffffff",
     }));
 
     const startedAt = performance.now();

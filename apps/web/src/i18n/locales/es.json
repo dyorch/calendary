@@ -1,6 +1,5 @@
 {
   "brand": "Calendary",
-  "tagline": "Cada celebración merece su página",
   "common": {
     "loading": "Cargando…",
     "retry": "Reintentar",
@@ -12,19 +11,38 @@
     "invalid": "Este valor no es válido."
   },
   "header": {
-    "create": "Crear evento"
+    "create": "Crear mi evento",
+    "switchLanguage": "Ver en español"
   },
   "home": {
-    "heroTitle": "Crea una página para tu celebración",
-    "heroSubtitle": "Cuenta regresiva, confirmaciones de asistencia, muro de mensajes y playlist colaborativa. Sin registro: publicas y compartes el enlace.",
-    "createTitle": "Publica tu evento",
-    "upcomingTitle": "Próximos eventos",
-    "noUpcoming": "Aún no hay eventos publicados. El tuyo puede ser el primero."
+    "title": "¿Qué vamos a celebrar?",
+    "lead": "Elige tu fiesta y su estilo. Tus invitados confirman, dejan mensajes y ponen la música.",
+    "free": "Gratis y sin registrarte.",
+    "stylesTitle": "La misma fiesta, en el tono que tú quieras",
+    "seeExample": "Ver un ejemplo",
+    "steps": {
+      "choose": {
+        "title": "Elige la fiesta y el estilo",
+        "text": "La fiesta decide el dibujo. El estilo decide la letra, los adornos y cómo se cuentan los días."
+      },
+      "personalize": {
+        "title": "Ponle tu portada y tu color",
+        "text": "Sube una foto o quédate con el dibujo. Los demás colores se acomodan solos."
+      },
+      "share": {
+        "title": "Comparte el enlace",
+        "text": "Tus invitados confirman, dejan mensajes y agregan canciones sin crear una cuenta."
+      }
+    },
+    "upcomingTitle": "Eventos públicos",
+    "upcomingLead": "Aquí solo salen los eventos que alguien publicó para todos. Los privados se abren con su enlace.",
+    "noUpcoming": "Aún no hay eventos públicos. El tuyo puede ser el primero.",
+    "showAll": "Ver los {{count}} eventos"
   },
   "eventTypes": {
     "birthday": {
       "label": "Cumpleaños",
-      "wallTitle": "Muro de deseos",
+      "wallTitle": "Mensajes de cumpleaños",
       "titlePlaceholder": "Los 30 de Marcela"
     },
     "quinceanera": {
@@ -63,18 +81,16 @@
       "titlePlaceholder": "La despedida de Andrés"
     },
     "general": {
-      "label": "Evento",
+      "label": "Otra fiesta",
       "wallTitle": "Mensajes",
       "titlePlaceholder": "Cena de fin de año"
     }
   },
   "eventForm": {
-    "type": "¿Qué celebras?",
-    "typePlaceholder": "Elige una opción",
     "title": "Nombre del evento",
     "hostName": "Quién organiza",
     "startsAt": "Fecha y hora",
-    "startsAtHint": "En tu zona horaria actual",
+    "startsAtHint": "En la hora de donde estás",
     "venue": "Lugar",
     "address": "Dirección",
     "mapsUrl": "Enlace de Google Maps",
@@ -84,36 +100,44 @@
     "submitting": "Publicando…"
   },
   "created": {
-    "title": "Evento publicado",
-    "intro": "Guarda tu enlace de gestión ahora: se muestra una sola vez y es la única forma de ver las confirmaciones y moderar tu evento.",
+    "title": "¡Tu evento está listo!",
+    "guestsTitle": "Enlace para tus invitados",
+    "guests": {
+      "private": "Compártelo solo con ellos: quien lo tenga puede entrar.",
+      "public": "Compártelo con quien quieras. El evento también sale en la portada de Calendary."
+    },
+    "manageTitle": "Enlace para ti",
+    "manageHint": "Guárdalo ahora, porque se muestra una sola vez. Con él ves quién confirmó, borras mensajes y cambias la portada.",
+    "coverFailed": "El evento se publicó, pero la foto no se pudo subir. Puedes subirla desde tu enlace.",
     "copy": "Copiar enlace",
     "copied": "Copiado",
-    "goToEvent": "Ir a la página del evento"
+    "goToEvent": "Ver mi evento"
   },
   "countdown": {
-    "heading": "Falta",
-    "days": "días",
-    "hours": "horas",
-    "minutes": "min",
-    "seconds": "seg",
-    "live": "La celebración ya comenzó"
+    "days_one": "día",
+    "days_other": "días",
+    "hours_one": "hora",
+    "hours_other": "horas",
+    "minutes_one": "minuto",
+    "minutes_other": "minutos",
+    "remaining": "Faltan {{parts}}",
+    "live": "¡Ya empezó la celebración!"
   },
   "details": {
     "when": "Cuándo",
     "where": "Dónde",
-    "dressCode": "Dress code",
-    "hostedBy": "Organiza",
-    "openMaps": "Cómo llegar"
+    "dressCode": "Cómo venir vestidos",
+    "hostedBy": "Organiza: {{name}}",
+    "openMaps": "Cómo llegar",
+    "title": "Datos del evento",
+    "saveDate": "Guardar en mi calendario"
   },
   "rsvp": {
-    "title": "Confirma tu asistencia",
     "name": "Tu nombre",
-    "attending": "¿Asistirás?",
-    "attendingYes": "Asistiré",
-    "attendingNo": "No podré ir",
-    "guests": "Acompañantes",
-    "message": "Mensaje para quien organiza",
-    "submit": "Enviar confirmación",
+    "attending": "Tu respuesta",
+    "guests": "¿Con cuántas personas vienes?",
+    "message": "Un mensaje para quien organiza",
+    "submit": "Confirmar asistencia",
     "update": "Actualizar mi respuesta",
     "submitting": "Enviando…",
     "thanksYes": "Nos vemos ahí, {{name}}.",
@@ -121,34 +145,62 @@
     "attendingCount_one": "{{count}} persona confirmada",
     "attendingCount_other": "{{count}} personas confirmadas",
     "plusGuests_one": "más {{count}} acompañante",
-    "plusGuests_other": "más {{count}} acompañantes"
+    "plusGuests_other": "más {{count}} acompañantes",
+    "formal": {
+      "title": "¿Nos acompañas?",
+      "yes": "Asistiré",
+      "no": "No podré ir"
+    },
+    "friendly": {
+      "title": "¿Vienes?",
+      "yes": "Sí, voy",
+      "no": "No puedo"
+    },
+    "guestsAdd": "Agregar una persona",
+    "guestsRemove": "Quitar una persona",
+    "submitNo": "Enviar respuesta",
+    "going": "Quiénes van"
   },
   "wishes": {
     "empty": "Nadie ha dejado un mensaje todavía. Rompe el hielo.",
     "name": "Tu nombre",
     "message": "Tu mensaje",
-    "submit": "Publicar mensaje",
-    "submitting": "Publicando…"
+    "submit": "Dejar mensaje",
+    "submitting": "Publicando…",
+    "showAll": "Ver los {{count}} mensajes"
   },
   "songs": {
-    "title": "Playlist colaborativa",
-    "empty": "La playlist está vacía. Sugiere la primera canción.",
+    "title": "La música la ponen ustedes",
+    "empty": "Todavía no hay canciones. Agrega la primera.",
     "songTitle": "Canción",
     "artist": "Artista",
     "suggestedBy": "Tu nombre",
-    "submit": "Sugerir canción",
-    "submitting": "Enviando…",
+    "submit": "Agregar canción",
+    "submitting": "Agregando…",
     "vote": "Votar",
     "voted": "Votada",
     "votes_one": "{{count}} voto",
     "votes_other": "{{count}} votos",
-    "byName": "de {{name}}"
+    "byName": "La pidió {{name}}",
+    "playlistName": "La playlist de la fiesta",
+    "play": "Reproducir la playlist",
+    "playSong": "Reproducir {{title}}",
+    "playerEmpty": "Aquí sonarán las canciones que agreguen con su enlace de Spotify.",
+    "playerFailed": "No pudimos cargar el reproductor de Spotify. Revisa tu conexión y vuelve a intentarlo.",
+    "sampleNote": "Sin una sesión de Spotify abierta, se escucha una muestra de cada canción.",
+    "addTitle": "Agrega una canción",
+    "linkHelp": "Busca la canción, toca Compartir, copia el enlace y pégalo aquí.",
+    "searchSpotify": "Buscar en Spotify",
+    "link": "Enlace de la canción",
+    "writeByHand": "Escribirla a mano",
+    "useLink": "Usar un enlace de Spotify",
+    "votesTitle": "Las más votadas suenan primero",
+    "voteFor": "Votar por {{title}}"
   },
   "manage": {
     "title": "Gestión del evento",
-    "tokenPrompt": "Pega tu token de gestión",
+    "tokenPrompt": "Pega la clave que viene al final de tu enlace, después de #",
     "unlock": "Entrar",
-    "summaryTitle": "Resumen",
     "attending": "Asistirán",
     "notAttending": "No asistirán",
     "guests": "Acompañantes",
@@ -159,8 +211,16 @@
     "moderationSongs": "Canciones",
     "moderationEmpty": "No hay nada que moderar.",
     "delete": "Eliminar",
-    "yes": "Sí",
-    "no": "No"
+    "seeEvent": "Ver la página del evento",
+    "settingsTitle": "Ajustes",
+    "visibilityTitle": "¿Quién puede ver el evento?",
+    "coverTitle": "Portada",
+    "coverAlt": "Portada actual",
+    "coverUploading": "Subiendo…",
+    "comes_zero": "Viene",
+    "comes_one": "Viene con 1 persona",
+    "comes_other": "Viene con {{count}} personas",
+    "doesNotCome": "No viene"
   },
   "errors": {
     "invalid_input": "Revisa los campos marcados e inténtalo de nuevo.",
@@ -170,20 +230,90 @@
     "wish_not_found": "Ese mensaje ya no existe.",
     "song_not_found": "Esa canción ya no existe.",
     "playlist_unavailable": "Este evento no tiene playlist.",
-    "invalid_manage_token": "El token de gestión no es válido.",
+    "invalid_manage_token": "Esa clave no es de este evento.",
     "not_found": "No encontrado.",
     "internal_error": "Algo salió mal. Inténtalo de nuevo.",
     "network": "No hay conexión. Inténtalo de nuevo.",
     "waitMinutes_one": "{{count}} minuto",
     "waitMinutes_other": "{{count}} minutos",
     "waitHours_one": "{{count}} hora",
-    "waitHours_other": "{{count}} horas"
+    "waitHours_other": "{{count}} horas",
+    "song_exists": "Esa canción ya está en la lista. Dale tu voto.",
+    "track_not_found": "Spotify no encontró esa canción. Copia el enlace otra vez.",
+    "spotify_unavailable": "Spotify no responde ahora. Inténtalo en un momento o escribe la canción a mano.",
+    "cover_not_found": "Esa portada ya no existe.",
+    "cover_invalid": "Ese archivo no es una foto en JPG, PNG o WebP.",
+    "cover_too_large": "La foto pesa demasiado. Prueba con otra."
   },
   "notFound": {
-    "title": "Esta página no existe",
-    "back": "Volver al inicio"
+    "title": "No encontramos esta página",
+    "back": "Ir al inicio",
+    "hint": "Si es un evento, revisa que el enlace esté completo."
   },
   "footer": {
-    "line": "Hecho para celebrar"
+    "author": "Un proyecto de Yorch Sánchez",
+    "madeWith": "Página hecha con Calendary",
+    "makeYours": "Haz la tuya"
+  },
+  "styles": {
+    "elegant": {
+      "label": "Elegante",
+      "description": "Caligrafía, arcos y filetes dorados"
+    },
+    "playful": {
+      "label": "Divertido",
+      "description": "Banderines, confeti y velas"
+    },
+    "casual": {
+      "label": "Casual",
+      "description": "Mantel a cuadros y notas a mano"
+    },
+    "sweet": {
+      "label": "Tierno",
+      "description": "Nubes, lunas y cubos de madera"
+    },
+    "night": {
+      "label": "De noche",
+      "description": "Fondo oscuro y un solo color encendido"
+    }
+  },
+  "visibility": {
+    "private": {
+      "label": "Privado",
+      "description": "Solo entra quien tenga el enlace. No aparece en la portada de Calendary."
+    },
+    "public": {
+      "label": "Público",
+      "description": "Aparece en la portada de Calendary y cualquiera puede entrar."
+    }
+  },
+  "create": {
+    "title": "Arma tu fiesta",
+    "stepType": "Elige la fiesta",
+    "stepStyle": "Elige el estilo",
+    "stepCover": "Ponle tu portada y tu color",
+    "stepDetails": "Cuenta los detalles",
+    "stepVisibility": "¿Quién puede verla?",
+    "uploadPhoto": "Subir una foto",
+    "changePhoto": "Cambiar la foto",
+    "useDrawing": "Usar el dibujo de la fiesta",
+    "photoUnreadable": "No pudimos leer esa imagen. Prueba con una foto en JPG, PNG o WebP.",
+    "color": "Color principal",
+    "otherColor": "Otro color",
+    "colors": {
+      "fuchsia": "Fucsia",
+      "blue": "Azul",
+      "green": "Verde",
+      "purple": "Morado",
+      "terracotta": "Terracota",
+      "bottleGreen": "Verde botella",
+      "plum": "Ciruela",
+      "teal": "Petróleo"
+    },
+    "previewTitle": "Así la verán tus invitados",
+    "previewDate": "La fecha y la hora",
+    "previewDays_one": "día para la fiesta",
+    "previewDays_other": "días para la fiesta",
+    "seePreview": "Ver cómo va quedando"
   }
 }

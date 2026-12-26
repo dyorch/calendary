@@ -1,0 +1,660 @@
+/* Event page: the structure every style shares. What makes each one different
+   is in looks.css. */
+
+.event {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.event__content main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.event-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2.25rem clamp(1.75rem, 5vw, 4.5rem);
+  padding-block: 0.875rem 1.5rem;
+}
+
+.event-hero__text {
+  flex: 7 1 26rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.event-hero__title {
+  font-family: var(--font-title);
+  font-size: var(--title-size, clamp(2.875rem, 8vw, 7.25rem));
+  font-weight: var(--title-weight);
+  line-height: 1.1;
+  color: var(--title-color, var(--main));
+  overflow-wrap: break-word;
+}
+
+.event-hero__title.is-long {
+  font-size: clamp(2.25rem, 5.4vw, 4.75rem);
+}
+
+.event-hero__date {
+  font-size: clamp(1.25rem, 2.1vw, 1.6875rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.event-hero__description {
+  max-width: 34em;
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  white-space: pre-line;
+}
+
+.event-hero__frame {
+  flex: 5 1 20rem;
+  min-width: 0;
+  padding: 0.875rem;
+}
+
+.event-hero__frame .cover {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+}
+
+/* ---------- countdown */
+.countdown {
+  position: relative;
+  margin-block: 0.5rem 0.375rem;
+}
+
+.countdown__backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.countdown__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.625rem, 3vw, 2.5rem);
+}
+
+.countdown__label {
+  justify-self: center;
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.countdown--live p {
+  padding: var(--space-5);
+  border-radius: var(--radius-block);
+  background: var(--main);
+  color: var(--on-main);
+  font-family: var(--font-title);
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: var(--title-weight);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.countdown--candle .countdown__row,
+.countdown--block .countdown__row {
+  padding-inline: clamp(0.5rem, 3vw, 3rem);
+}
+
+.countdown--candle > .countdown__row {
+  z-index: 1;
+  margin-bottom: -1.25rem;
+}
+
+.countdown--candle .countdown__base {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 1.25rem;
+  border-radius: 1.625rem 1.625rem 0 0;
+  background: var(--tint);
+}
+
+.countdown__icing {
+  display: block;
+  height: 2.875rem;
+  margin-bottom: 0.375rem;
+}
+
+/* The plate under the cake. */
+.countdown--candle::after {
+  content: "";
+  display: block;
+  height: 1.625rem;
+  margin-inline: -0.75rem;
+  border-radius: 0 0 0.875rem 0.875rem;
+  background: var(--main);
+}
+
+.countdown--tile,
+.countdown--note {
+  overflow: hidden;
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.5rem, 3vw, 2.75rem);
+  border-radius: var(--radius);
+}
+
+.countdown--tile {
+  border: 6px solid var(--main);
+  border-radius: 0;
+  --digit-width: 8rem;
+}
+
+.countdown--note {
+  --digit-width: 7.75rem;
+}
+
+.countdown--tile .countdown__base,
+.countdown--note .countdown__base,
+.countdown--sheet .countdown__base,
+.countdown--flap .countdown__base {
+  margin-top: 0.75rem;
+}
+
+.countdown--tile .countdown__label,
+.countdown--note .countdown__label {
+  padding: 0.25rem 1rem;
+}
+
+.countdown--tile .countdown__label {
+  background: var(--accent);
+  color: var(--deep);
+}
+
+.countdown--note .countdown__label {
+  border-radius: 0.25rem;
+  background: var(--deep);
+  color: #ffffff;
+}
+
+.countdown--sheet {
+  padding: clamp(1rem, 2.6vw, 2rem) clamp(0.5rem, 3vw, 2.75rem);
+  border-radius: var(--radius-block);
+  background: var(--soft);
+}
+
+.countdown--block {
+  --digit-width: 8.75rem;
+}
+
+.countdown--block > .countdown__row {
+  z-index: 1;
+  margin-bottom: -0.625rem;
+}
+
+/* The shelf the blocks stand on. */
+.countdown--block .countdown__base {
+  padding-block: 1.5rem 1.25rem;
+  border-radius: 2.25rem;
+  background: var(--main);
+  color: var(--on-main);
+}
+
+.countdown--flap {
+  padding: clamp(1rem, 2.6vw, 2rem);
+  border: 4px solid var(--tint);
+  border-radius: 1.125rem;
+  background: #100c22;
+}
+
+/* ---------- when, where, what to wear, who is going */
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.125rem;
+}
+
+.detail {
+  flex: 1 1 18rem;
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+  padding: 1.5rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-block);
+  background: var(--panel);
+}
+
+.detail__map {
+  flex: none;
+  width: 5.75rem;
+  height: 5.75rem;
+}
+
+.detail__sheet {
+  flex: none;
+  width: 5.75rem;
+  overflow: hidden;
+  border: 3px solid var(--main);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  text-align: center;
+}
+
+.detail__sheet-month {
+  display: block;
+  padding-block: 0.25rem;
+  background: var(--main);
+  color: var(--on-main);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.detail__sheet-day {
+  display: block;
+  font-family: var(--font-digits);
+  font-size: 3rem;
+  font-weight: var(--title-weight);
+  line-height: 1.25;
+  color: var(--main);
+}
+
+.detail__text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.detail__label {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.detail__label--shown {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  font-weight: 400;
+}
+
+.detail__main {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* ---------- blocks: RSVP, messages, music */
+.event__guests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.125rem;
+}
+
+.block {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: var(--block-padding);
+  border-radius: var(--radius-block);
+}
+
+.block__title {
+  font-family: var(--font-title);
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: var(--title-weight);
+  line-height: 1.1;
+}
+
+.block--main {
+  background: var(--main);
+  color: var(--on-main);
+  --field-line: var(--on-main);
+  --danger-on-block: currentColor;
+}
+
+.block--soft {
+  background: var(--soft);
+}
+
+.block--panel {
+  border: 2px solid var(--line);
+  background: var(--panel);
+}
+
+.block--soft,
+.block--panel {
+  --cta: var(--main);
+  --on-cta: var(--on-main);
+}
+
+.btn--cta {
+  min-height: 3.75rem;
+  background: var(--cta);
+  color: var(--on-cta);
+  font-size: var(--text-lg);
+}
+
+.rsvp {
+  flex: 5 1 21rem;
+}
+
+.rsvp__title {
+  font-size: clamp(2.375rem, 5vw, 4.125rem);
+}
+
+.answer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.answer__option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3.75rem;
+  padding: 0.5rem;
+  border: 3px solid currentColor;
+  border-radius: var(--radius);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.answer__option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.answer__option:has(:checked) {
+  border-color: var(--answer-line, var(--on-main));
+  background: var(--cta);
+  color: var(--on-cta);
+}
+
+.wall {
+  flex: 7 1 26rem;
+}
+
+.wall:has(.note) .form {
+  margin-top: auto;
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.75rem 1rem;
+  padding-top: 0.5rem;
+}
+
+.note {
+  position: relative;
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 1.75rem 1.25rem 1.25rem;
+  border-radius: 0.375rem;
+  background: #ffffff;
+  color: var(--deep);
+  overflow-wrap: break-word;
+}
+
+/* The peg that holds each note. */
+.note::before {
+  content: "";
+  position: absolute;
+  top: -0.8125rem;
+  left: 50%;
+  width: 1rem;
+  height: 1.875rem;
+  margin-left: -0.5rem;
+  border-radius: 0.25rem;
+  background: var(--peg, var(--main));
+}
+
+.note:nth-child(3n + 1) {
+  transform: rotate(var(--note-tilt, -1.6deg));
+}
+
+.note:nth-child(3n + 2) {
+  transform: rotate(calc(var(--note-tilt, -1.6deg) * -0.75));
+}
+
+.note:nth-child(3n) {
+  transform: rotate(calc(var(--note-tilt, -1.6deg) * 0.5));
+}
+
+.note__message {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  white-space: pre-line;
+}
+
+.note__author {
+  font-weight: 700;
+}
+
+/* ---------- music */
+.music__columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.75rem clamp(1.5rem, 3.4vw, 3rem);
+}
+
+.player {
+  flex: 6 1 20rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background: var(--player, var(--main));
+  color: var(--on-player, var(--on-main));
+}
+
+.player__header {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.6vw, 1.25rem);
+}
+
+.player__cover {
+  flex: none;
+  width: clamp(4.75rem, 8.2vw, 7rem);
+  aspect-ratio: 1;
+  border-radius: 0.375rem;
+}
+
+.player__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.3125rem;
+  line-height: 1.25;
+}
+
+.player__play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--play, var(--accent));
+  color: var(--on-play, var(--deep));
+}
+
+/* Spotify's own player goes here once somebody presses play. */
+.player__embed {
+  min-height: 5rem;
+}
+
+.player__embed iframe {
+  display: block;
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+.player__queue {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.player__queue li {
+  border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.player__track {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  background: transparent;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.player__track strong {
+  font-weight: 600;
+}
+
+.player__track[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.player__number {
+  flex: none;
+  width: 1.25rem;
+  text-align: right;
+  font-variant-numeric: lining-nums;
+}
+
+.player__artist {
+  display: block;
+}
+
+.player__note {
+  font-size: var(--text-sm);
+}
+
+.song-form {
+  flex: 5 1 18rem;
+  min-width: 0;
+}
+
+.song-form__title,
+.songs__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.song-form .form__actions {
+  gap: 0.25rem 1.25rem;
+}
+
+.song-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.song-art {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.25rem;
+  object-fit: cover;
+}
+
+.song-art--empty {
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  color: var(--main);
+}
+
+.songs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.songs__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 0 2rem;
+}
+
+.song {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding-block: 0.875rem;
+  border-top: 2px solid var(--line);
+  line-height: 1.35;
+}
+
+.song__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  overflow-wrap: break-word;
+}
+
+.song__title {
+  font-weight: 600;
+}
+
+.song__votes {
+  display: inline-flex;
+  align-items: center;
+  width: calc(var(--share) * 100%);
+  max-width: 16rem;
+  min-width: 5.25rem;
+  height: 1.625rem;
+  margin-top: 0.25rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.8125rem;
+  background: var(--accent);
+  color: var(--deep);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: width 200ms ease;
+}
+
+.song .btn {
+  flex: none;
+  min-height: 2.875rem;
+  min-width: 4.75rem;
+  padding-inline: 0.75rem;
+}
+
+.event-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 2rem 1.75rem;
+}

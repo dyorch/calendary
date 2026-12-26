@@ -1,6 +1,5 @@
 {
   "brand": "Calendary",
-  "tagline": "Every celebration deserves a page",
   "common": {
     "loading": "Loading…",
     "retry": "Try again",
@@ -12,19 +11,38 @@
     "invalid": "This value is not valid."
   },
   "header": {
-    "create": "Create event"
+    "create": "Create my event",
+    "switchLanguage": "View in English"
   },
   "home": {
-    "heroTitle": "Create a page for your celebration",
-    "heroSubtitle": "Countdown, RSVPs, a message wall and a collaborative playlist. No sign-up: publish and share the link.",
-    "createTitle": "Publish your event",
-    "upcomingTitle": "Upcoming events",
-    "noUpcoming": "No events published yet. Yours could be the first."
+    "title": "What are we celebrating?",
+    "lead": "Pick your party and its style. Your guests RSVP, leave messages and choose the music.",
+    "free": "Free, no sign-up.",
+    "stylesTitle": "The same party, in the tone you want",
+    "seeExample": "See an example",
+    "steps": {
+      "choose": {
+        "title": "Pick the party and the style",
+        "text": "The party decides the drawing. The style decides the lettering, the decorations and how the days are counted."
+      },
+      "personalize": {
+        "title": "Add your cover and your color",
+        "text": "Upload a photo or keep the drawing. The other colors adjust on their own."
+      },
+      "share": {
+        "title": "Share the link",
+        "text": "Your guests RSVP, leave messages and add songs without creating an account."
+      }
+    },
+    "upcomingTitle": "Public events",
+    "upcomingLead": "Only events someone published for everyone show up here. Private ones open with their link.",
+    "noUpcoming": "No public events yet. Yours could be the first.",
+    "showAll": "See all {{count}} events"
   },
   "eventTypes": {
     "birthday": {
       "label": "Birthday",
-      "wallTitle": "Wish wall",
+      "wallTitle": "Birthday messages",
       "titlePlaceholder": "Marcela turns 30"
     },
     "quinceanera": {
@@ -63,18 +81,16 @@
       "titlePlaceholder": "Andrés's farewell"
     },
     "general": {
-      "label": "Event",
+      "label": "Other party",
       "wallTitle": "Messages",
       "titlePlaceholder": "Year-end dinner"
     }
   },
   "eventForm": {
-    "type": "What are you celebrating?",
-    "typePlaceholder": "Choose an option",
     "title": "Event name",
     "hostName": "Hosted by",
     "startsAt": "Date and time",
-    "startsAtHint": "In your current timezone",
+    "startsAtHint": "In your current time zone",
     "venue": "Venue",
     "address": "Address",
     "mapsUrl": "Google Maps link",
@@ -84,36 +100,44 @@
     "submitting": "Publishing…"
   },
   "created": {
-    "title": "Event published",
-    "intro": "Save your manage link now: it is shown only once and it is the only way to see RSVPs and moderate your event.",
+    "title": "Your event is ready!",
+    "guestsTitle": "Link for your guests",
+    "guests": {
+      "private": "Share it only with them: anyone who has it can open the page.",
+      "public": "Share it with anyone. The event also shows up on the Calendary home page."
+    },
+    "manageTitle": "Link for you",
+    "manageHint": "Save it now, because it is shown only once. With it you see who is coming, delete messages and change the cover.",
+    "coverFailed": "The event was published, but the photo could not be uploaded. You can upload it from your link.",
     "copy": "Copy link",
     "copied": "Copied",
-    "goToEvent": "Go to the event page"
+    "goToEvent": "See my event"
   },
   "countdown": {
-    "heading": "Counting down",
-    "days": "days",
-    "hours": "hours",
-    "minutes": "min",
-    "seconds": "sec",
-    "live": "The celebration has started"
+    "days_one": "day",
+    "days_other": "days",
+    "hours_one": "hour",
+    "hours_other": "hours",
+    "minutes_one": "minute",
+    "minutes_other": "minutes",
+    "remaining": "{{parts}} left",
+    "live": "The celebration has started!"
   },
   "details": {
     "when": "When",
     "where": "Where",
-    "dressCode": "Dress code",
-    "hostedBy": "Hosted by",
-    "openMaps": "Directions"
+    "dressCode": "What to wear",
+    "hostedBy": "Hosted by {{name}}",
+    "openMaps": "Directions",
+    "title": "Event details",
+    "saveDate": "Save to my calendar"
   },
   "rsvp": {
-    "title": "RSVP",
     "name": "Your name",
-    "attending": "Will you attend?",
-    "attendingYes": "I'll be there",
-    "attendingNo": "Can't make it",
-    "guests": "Plus ones",
-    "message": "Message for the host",
-    "submit": "Send RSVP",
+    "attending": "Your answer",
+    "guests": "How many people are you bringing?",
+    "message": "A message for the host",
+    "submit": "Confirm attendance",
     "update": "Update my RSVP",
     "submitting": "Sending…",
     "thanksYes": "See you there, {{name}}.",
@@ -121,34 +145,62 @@
     "attendingCount_one": "{{count}} person confirmed",
     "attendingCount_other": "{{count}} people confirmed",
     "plusGuests_one": "plus {{count}} guest",
-    "plusGuests_other": "plus {{count}} guests"
+    "plusGuests_other": "plus {{count}} guests",
+    "formal": {
+      "title": "Will you join us?",
+      "yes": "I will attend",
+      "no": "I cannot attend"
+    },
+    "friendly": {
+      "title": "Are you coming?",
+      "yes": "Yes, I am",
+      "no": "I can’t"
+    },
+    "guestsAdd": "Add one person",
+    "guestsRemove": "Remove one person",
+    "submitNo": "Send answer",
+    "going": "Who is going"
   },
   "wishes": {
     "empty": "No messages yet. Break the ice.",
     "name": "Your name",
     "message": "Your message",
-    "submit": "Post message",
-    "submitting": "Posting…"
+    "submit": "Leave message",
+    "submitting": "Posting…",
+    "showAll": "See all {{count}} messages"
   },
   "songs": {
-    "title": "Collaborative playlist",
-    "empty": "The playlist is empty. Suggest the first song.",
+    "title": "You choose the music",
+    "empty": "No songs yet. Add the first one.",
     "songTitle": "Song",
     "artist": "Artist",
     "suggestedBy": "Your name",
-    "submit": "Suggest song",
-    "submitting": "Sending…",
+    "submit": "Add song",
+    "submitting": "Adding…",
     "vote": "Vote",
     "voted": "Voted",
     "votes_one": "{{count}} vote",
     "votes_other": "{{count}} votes",
-    "byName": "by {{name}}"
+    "byName": "Requested by {{name}}",
+    "playlistName": "The party playlist",
+    "play": "Play the playlist",
+    "playSong": "Play {{title}}",
+    "playerEmpty": "Songs added with their Spotify link will play here.",
+    "playerFailed": "We could not load the Spotify player. Check your connection and try again.",
+    "sampleNote": "If you are not signed in to Spotify, you will hear a sample of each song.",
+    "addTitle": "Add a song",
+    "linkHelp": "Find the song, tap Share, copy the link and paste it here.",
+    "searchSpotify": "Search on Spotify",
+    "link": "Song link",
+    "writeByHand": "Type it instead",
+    "useLink": "Use a Spotify link",
+    "votesTitle": "The most voted play first",
+    "voteFor": "Vote for {{title}}"
   },
   "manage": {
     "title": "Event management",
-    "tokenPrompt": "Paste your manage token",
+    "tokenPrompt": "Paste the key at the end of your link, after #",
     "unlock": "Unlock",
-    "summaryTitle": "Summary",
     "attending": "Attending",
     "notAttending": "Not attending",
     "guests": "Plus ones",
@@ -159,8 +211,16 @@
     "moderationSongs": "Songs",
     "moderationEmpty": "Nothing to moderate.",
     "delete": "Delete",
-    "yes": "Yes",
-    "no": "No"
+    "seeEvent": "See the event page",
+    "settingsTitle": "Settings",
+    "visibilityTitle": "Who can see the event?",
+    "coverTitle": "Cover",
+    "coverAlt": "Current cover",
+    "coverUploading": "Uploading…",
+    "comes_zero": "Coming",
+    "comes_one": "Coming with 1 person",
+    "comes_other": "Coming with {{count}} people",
+    "doesNotCome": "Not coming"
   },
   "errors": {
     "invalid_input": "Check the highlighted fields and try again.",
@@ -170,20 +230,90 @@
     "wish_not_found": "That message no longer exists.",
     "song_not_found": "That song no longer exists.",
     "playlist_unavailable": "This event has no playlist.",
-    "invalid_manage_token": "The manage token is not valid.",
+    "invalid_manage_token": "That key does not belong to this event.",
     "not_found": "Not found.",
     "internal_error": "Something went wrong. Try again.",
     "network": "You seem to be offline. Try again.",
     "waitMinutes_one": "{{count}} minute",
     "waitMinutes_other": "{{count}} minutes",
     "waitHours_one": "{{count}} hour",
-    "waitHours_other": "{{count}} hours"
+    "waitHours_other": "{{count}} hours",
+    "song_exists": "That song is already on the list. Vote for it.",
+    "track_not_found": "Spotify could not find that song. Copy the link again.",
+    "spotify_unavailable": "Spotify is not responding right now. Try again in a moment or type the song instead.",
+    "cover_not_found": "That cover no longer exists.",
+    "cover_invalid": "That file is not a JPG, PNG or WebP photo.",
+    "cover_too_large": "The photo is too large. Try another one."
   },
   "notFound": {
-    "title": "This page does not exist",
-    "back": "Back to home"
+    "title": "We could not find this page",
+    "back": "Go to the home page",
+    "hint": "If it is an event, check that the link is complete."
   },
   "footer": {
-    "line": "Made for celebrating"
+    "author": "A project by Yorch Sánchez",
+    "madeWith": "Page made with Calendary",
+    "makeYours": "Make yours"
+  },
+  "styles": {
+    "elegant": {
+      "label": "Elegant",
+      "description": "Calligraphy, arches and gold lines"
+    },
+    "playful": {
+      "label": "Playful",
+      "description": "Pennants, confetti and candles"
+    },
+    "casual": {
+      "label": "Casual",
+      "description": "Checked tablecloth and handwritten notes"
+    },
+    "sweet": {
+      "label": "Sweet",
+      "description": "Clouds, moons and wooden blocks"
+    },
+    "night": {
+      "label": "Night",
+      "description": "Dark background and a single bright color"
+    }
+  },
+  "visibility": {
+    "private": {
+      "label": "Private",
+      "description": "Only people with the link can open it. It does not show up on the Calendary home page."
+    },
+    "public": {
+      "label": "Public",
+      "description": "It shows up on the Calendary home page and anyone can open it."
+    }
+  },
+  "create": {
+    "title": "Put your party together",
+    "stepType": "Pick the party",
+    "stepStyle": "Pick the style",
+    "stepCover": "Add your cover and your color",
+    "stepDetails": "Fill in the details",
+    "stepVisibility": "Who can see it?",
+    "uploadPhoto": "Upload a photo",
+    "changePhoto": "Change the photo",
+    "useDrawing": "Use the party drawing",
+    "photoUnreadable": "We could not read that image. Try a JPG, PNG or WebP photo.",
+    "color": "Main color",
+    "otherColor": "Another color",
+    "colors": {
+      "fuchsia": "Fuchsia",
+      "blue": "Blue",
+      "green": "Green",
+      "purple": "Purple",
+      "terracotta": "Terracotta",
+      "bottleGreen": "Bottle green",
+      "plum": "Plum",
+      "teal": "Teal"
+    },
+    "previewTitle": "This is what your guests will see",
+    "previewDate": "The date and time",
+    "previewDays_one": "day until the party",
+    "previewDays_other": "days until the party",
+    "seePreview": "See how it looks"
   }
 }

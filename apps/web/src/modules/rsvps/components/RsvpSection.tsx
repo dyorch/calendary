@@ -1,30 +1,20 @@
 import { useTranslation } from "react-i18next";
+import { useLook } from "@/modules/looks";
 import { QueryState } from "@/shared/components/QueryState";
 import { useMyRsvp } from "../hooks/useMyRsvp";
-import { useRsvpSummary } from "../hooks/useRsvpSummary";
 import { RsvpForm } from "./RsvpForm";
 
 export function RsvpSection({ slug }: { slug: string }) {
   const { t } = useTranslation();
   const mine = useMyRsvp(slug);
-  const { data: summary } = useRsvpSummary(slug);
+  const tone = useLook().style === "elegant" ? "formal" : "friendly";
 
   return (
-    <section className="section" id="rsvp">
-      <div className="container">
-        <h2>{t("rsvp.title")}</h2>
-        {summary && summary.attendingCount > 0 && (
-          <p className="rsvp-summary">
-            {t("rsvp.attendingCount", { count: summary.attendingCount })}
-            {summary.totalGuests > 0 && (
-              <> · {t("rsvp.plusGuests", { count: summary.totalGuests })}</>
-            )}
-          </p>
-        )}
-        <QueryState query={mine}>
-          {(current) => <RsvpForm slug={slug} current={current} />}
-        </QueryState>
-      </div>
+    <section className="block block--main rsvp" id="rsvp">
+      <h2 className="block__title rsvp__title">{t(`rsvp.${tone}.title`)}</h2>
+      <QueryState query={mine}>
+        {(current) => <RsvpForm slug={slug} current={current} tone={tone} />}
+      </QueryState>
     </section>
   );
 }

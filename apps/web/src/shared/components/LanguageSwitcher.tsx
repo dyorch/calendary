@@ -1,23 +1,20 @@
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 
+/** Offers the other language, named in that language. */
 export function LanguageSwitcher() {
-  const { i18n } = useTranslation();
-  const current = i18n.resolvedLanguage ?? "es";
+  const { t, i18n } = useTranslation();
+  const other = SUPPORTED_LANGUAGES.find((language) => language !== i18n.resolvedLanguage) ?? "en";
 
   return (
-    <div className="lang-switcher" role="group" aria-label="Language">
-      {SUPPORTED_LANGUAGES.map((language) => (
-        <button
-          key={language}
-          type="button"
-          className={`lang-switcher__option${language === current ? " is-active" : ""}`}
-          onClick={() => void i18n.changeLanguage(language)}
-          aria-pressed={language === current}
-        >
-          {language.toUpperCase()}
-        </button>
-      ))}
-    </div>
+    <button
+      className="language-switcher"
+      type="button"
+      lang={other}
+      aria-label={t("header.switchLanguage", { lng: other })}
+      onClick={() => void i18n.changeLanguage(other)}
+    >
+      {other.toUpperCase()}
+    </button>
   );
 }
