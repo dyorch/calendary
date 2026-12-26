@@ -1,5 +1,6 @@
 // Seeds one demo event per type, with guests, messages and songs, and prints
-// their manage URLs (only valid for events this run actually created).
+// their manage URLs (only valid for events this run actually created) unless it
+// runs in CI.
 //
 //   npm run db:seed          → local database
 //   npm run db:seed:remote   → production database
@@ -92,7 +93,12 @@ try {
   rmSync(directory, { recursive: true });
 }
 
-console.log("\nManage URLs (shown only now; not valid for events that already existed):");
-for (const { event, manageToken } of seeded) {
-  console.log(`  ${event.type.padEnd(12)} /e/${event.slug}/manage#${manageToken}`);
+// Whoever has a manage URL controls the event, so they stay out of build logs.
+if (process.env.CI) {
+  console.log("\nSeed done. Manage URLs are not printed in CI.");
+} else {
+  console.log("\nManage URLs (shown only now; not valid for events that already existed):");
+  for (const { event, manageToken } of seeded) {
+    console.log(`  ${event.type.padEnd(12)} /e/${event.slug}/manage#${manageToken}`);
+  }
 }
