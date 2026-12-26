@@ -4,9 +4,11 @@
 
 Calendary is a full-stack event pages platform running entirely on Cloudflare's edge. Anyone can publish an event — no sign-up — and share a page with a live countdown, RSVPs, a message wall and a collaborative playlist. Creators get a one-time manage link to see confirmations and moderate content.
 
-| Home | Event page (noir mood) |
-| --- | --- |
-| ![Home](docs/screenshots/home-desktop.png) | ![Event](docs/screenshots/event-desktop.png) |
+**Live:** [calendary.dyorch.com](https://calendary.dyorch.com), with one demo event per type.
+
+| Home | Wedding | Farewell, black dress code | Baby shower, mobile |
+| --- | --- | --- | --- |
+| ![Home](docs/screenshots/home-desktop.png) | ![Wedding page](docs/screenshots/event-desktop.png) | ![Farewell page in the dark theme](docs/screenshots/event-noir.png) | ![Baby shower page on a phone](docs/screenshots/event-mobile.png) |
 
 ## Features
 

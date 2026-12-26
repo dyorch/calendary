@@ -167,5 +167,5 @@ Each phase is its own branch, reviewed before the next one starts.
 - [x] **2. Event types.** Migration, shared config, themes, per-type copy, demo data for each type.
 - [x] **3. Hooks and browser cache.** TanStack Query, React Hook Form, honeypot fix, hook tests.
 - [x] **4. Edge cache.** Votes apart from the song list, cached public reads, header tests.
-- [ ] **5. Release.** Create the `calendary` D1 database, deploy to `calendary.dyorch.com`, new
-      screenshots, README.
+- [x] **5. Release.** `calendary` D1 database, builds from `main`, live at `calendary.dyorch.com`,
+      demo events, new screenshots.
