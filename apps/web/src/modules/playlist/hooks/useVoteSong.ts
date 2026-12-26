@@ -11,30 +11,39 @@ import { playlistKeys } from "../playlist.keys";
  */
 export function useVoteSong(slug: string) {
   const queryClient = useQueryClient();
-  const songsKey = playlistKeys.songs(slug);
   const voteKey = playlistKeys.vote(slug);
 
-  const updateSong = (songId: number, update: (song: SongDto) => SongDto) =>
+  const addVotes = (songId: number, amount: 1 | -1) =>
     queryClient.setQueryData<SongDto[]>(
-      songsKey,
-      (songs) => songs && sortSongs(songs.map((song) => (song.id === songId ? update(song) : song))),
+      playlistKeys.songs(slug),
+      (songs) =>
+        songs &&
+        sortSongs(
+          songs.map((song) => (song.id === songId ? { ...song, votes: song.votes + amount } : song)),
+        ),
+    );
+  const setMyVotes = (update: (songIds: number[]) => number[]) =>
+    queryClient.setQueryData<number[]>(playlistKeys.myVotes(slug), (songIds = []) =>
+      update(songIds),
     );
 
   return useMutation({
     mutationKey: voteKey,
     mutationFn: (songId: number) => playlistApi.vote(slug, songId),
     onMutate: async (songId) => {
-      // A refresh already on its way would overwrite the optimistic count.
-      await queryClient.cancelQueries({ queryKey: songsKey });
-      updateSong(songId, (song) => ({ ...song, votes: song.votes + 1, votedByMe: true }));
+      // A refresh already on its way would overwrite the optimistic vote.
+      await queryClient.cancelQueries({ queryKey: playlistKeys.all(slug) });
+      addVotes(songId, 1);
+      setMyVotes((songIds) => [...songIds, songId]);
     },
     onError: (_, songId) => {
-      updateSong(songId, (song) => ({ ...song, votes: song.votes - 1, votedByMe: false }));
+      addVotes(songId, -1);
+      setMyVotes((songIds) => songIds.filter((id) => id !== songId));
     },
     onSettled: () => {
-      // Ask for the real count once the last vote in flight has landed.
+      // Ask for the real votes once the last one in flight has landed.
       if (queryClient.isMutating({ mutationKey: voteKey }) === 1) {
-        void queryClient.invalidateQueries({ queryKey: songsKey });
+        void queryClient.invalidateQueries({ queryKey: playlistKeys.all(slug) });
       }
     },
   });

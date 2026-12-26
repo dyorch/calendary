@@ -5,24 +5,27 @@ import { createWrapper, json, mockApi } from "@/test/utils";
 import { playlistKeys } from "../playlist.keys";
 import { useVoteSong } from "./useVoteSong";
 
-const song = (id: number, votes: number, votedByMe = false): SongDto => ({
+const song = (id: number, votes: number): SongDto => ({
   id,
   title: `Song ${id}`,
   artist: null,
   suggestedBy: null,
   votes,
-  votedByMe,
   createdAt: `2027-01-0${id}T00:00:00Z`,
 });
 
 function setup(initial: SongDto[]) {
   const { queryClient, wrapper } = createWrapper();
   queryClient.setQueryData(playlistKeys.songs("party"), initial);
+  queryClient.setQueryData(playlistKeys.myVotes("party"), []);
   const { result } = renderHook(() => useVoteSong("party"), { wrapper });
-  const songs = () =>
-    queryClient
+  /** What the visitor sees: [song, votes, already voted by me]. */
+  const songs = () => {
+    const mine = queryClient.getQueryData<number[]>(playlistKeys.myVotes("party")) ?? [];
+    return queryClient
       .getQueryData<SongDto[]>(playlistKeys.songs("party"))
-      ?.map(({ id, votes, votedByMe }) => [id, votes, votedByMe]);
+      ?.map(({ id, votes }) => [id, votes, mine.includes(id)]);
+  };
   return { vote: result, songs };
 }
 
@@ -50,7 +53,7 @@ describe("useVoteSong", () => {
       ]),
     );
     expect(vote.current.isPending).toBe(true);
-    await act(async () => pending.release(json({ song: song(2, 2, true) }, 201)));
+    await act(async () => pending.release(json({ song: song(2, 2) }, 201)));
   });
 
   it("takes the vote back when the API rejects it", async () => {
@@ -86,6 +89,6 @@ describe("useVoteSong", () => {
       [1, 6, true],
       [2, 1, false],
     ]);
-    await act(async () => accepted.release(json({ song: song(1, 6, true) }, 201)));
+    await act(async () => accepted.release(json({ song: song(1, 6) }, 201)));
   });
 });

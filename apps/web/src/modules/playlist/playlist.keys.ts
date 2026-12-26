@@ -1,6 +1,11 @@
 import { eventScope } from "@/shared/lib/query-keys";
 
+const root = (slug: string) => [...eventScope(slug), "playlist"] as const;
+
 export const playlistKeys = {
-  songs: (slug: string) => [...eventScope(slug), "songs"] as const,
-  vote: (slug: string) => [...eventScope(slug), "songs", "vote"] as const,
+  /** Prefix of everything below. */
+  all: root,
+  songs: (slug: string) => [...root(slug), "songs"] as const,
+  myVotes: (slug: string) => [...root(slug), "my-votes"] as const,
+  vote: (slug: string) => [...root(slug), "vote"] as const,
 };

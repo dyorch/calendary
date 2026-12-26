@@ -19,12 +19,17 @@ export class PlaylistService {
       input.artist ?? null,
       input.suggestedBy ?? null,
     );
-    return toSongDto({ ...row, votes: 0, voted_by_me: 0 });
+    return toSongDto({ ...row, votes: 0 });
   }
 
-  async list(eventId: number, voterKey: string): Promise<SongDto[]> {
-    const rows = await this.songs.listWithVotes(eventId, voterKey, LIST_LIMITS.songs);
+  async list(eventId: number): Promise<SongDto[]> {
+    const rows = await this.songs.listWithVotes(eventId, LIST_LIMITS.songs);
     return rows.map(toSongDto);
+  }
+
+  /** Ids of the songs this client has already voted for. */
+  votedBy(eventId: number, voterKey: string): Promise<number[]> {
+    return this.songs.votedSongIds(eventId, voterKey);
   }
 
   /** One vote per client per song, enforced by the composite primary key. */
@@ -36,7 +41,7 @@ export class PlaylistService {
     if (!added) throw new ApiError(409, "already_voted");
 
     const votes = await this.songs.countVotes(songId);
-    return toSongDto({ ...song, votes, voted_by_me: 1 });
+    return toSongDto({ ...song, votes });
   }
 
   async remove(eventId: number, songId: number): Promise<void> {

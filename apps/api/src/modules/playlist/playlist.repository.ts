@@ -11,7 +11,6 @@ export interface SongRow {
 
 export interface SongWithVotesRow extends SongRow {
   votes: number;
-  voted_by_me: number;
 }
 
 export class PlaylistRepository {
@@ -35,12 +34,10 @@ export class PlaylistRepository {
     return row;
   }
 
-  async listWithVotes(eventId: number, voterKey: string, limit: number): Promise<SongWithVotesRow[]> {
+  async listWithVotes(eventId: number, limit: number): Promise<SongWithVotesRow[]> {
     const { results } = await this.db
       .prepare(
-        `SELECT s.*,
-                COUNT(v.voter_key) AS votes,
-                COALESCE(MAX(CASE WHEN v.voter_key = ? THEN 1 ELSE 0 END), 0) AS voted_by_me
+        `SELECT s.*, COUNT(v.voter_key) AS votes
          FROM songs s
          LEFT JOIN song_votes v ON v.song_id = s.id
          WHERE s.event_id = ?
@@ -48,9 +45,21 @@ export class PlaylistRepository {
          ORDER BY votes DESC, s.created_at ASC
          LIMIT ?`,
       )
-      .bind(voterKey, eventId, limit)
+      .bind(eventId, limit)
       .all<SongWithVotesRow>();
     return results;
+  }
+
+  async votedSongIds(eventId: number, voterKey: string): Promise<number[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT v.song_id FROM song_votes v
+         JOIN songs s ON s.id = v.song_id
+         WHERE s.event_id = ? AND v.voter_key = ?`,
+      )
+      .bind(eventId, voterKey)
+      .all<{ song_id: number }>();
+    return results.map((r) => r.song_id);
   }
 
   findInEvent(eventId: number, songId: number): Promise<SongRow | null> {

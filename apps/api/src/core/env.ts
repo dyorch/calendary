@@ -3,6 +3,8 @@ import type { Services } from "../services";
 export interface Env {
   DB: D1Database;
   CLIENT_KEY_SALT: string;
+  /** Id of the running deployment; see core/edge-cache. */
+  CF_VERSION_METADATA: WorkerVersionMetadata;
 }
 
 export interface AppVariables {

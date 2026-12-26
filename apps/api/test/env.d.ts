@@ -4,6 +4,7 @@ declare module "cloudflare:test" {
   interface ProvidedEnv {
     DB: D1Database;
     CLIENT_KEY_SALT: string;
+    CF_VERSION_METADATA: WorkerVersionMetadata;
     TEST_MIGRATIONS: D1Migration[];
   }
 }

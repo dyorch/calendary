@@ -1,7 +1,10 @@
 import { Hono } from "hono";
 import { rsvpSchema } from "@calendary/shared";
+import { EDGE_TTL } from "../../core/config";
+import { publicRead, purge } from "../../core/edge-cache";
 import type { AppBindings } from "../../core/env";
 import { readForm, slugParam } from "../../core/http";
+import { apiPaths } from "../../core/paths";
 import { requireManagedEvent } from "../manage/manage.guard";
 
 export const rsvpsRoutes = new Hono<AppBindings>()
@@ -20,6 +23,7 @@ export const rsvpsRoutes = new Hono<AppBindings>()
 
     const event = await events.requireRow(slugParam(c));
     const rsvp = await rsvps.submit(event.id, c.var.clientKey, input);
+    await purge(c, apiPaths.rsvpSummary(event.slug));
     return c.json({ rsvp, summary: await rsvps.summary(event.id) }, 201);
   })
   .get("/mine", async (c) => {
@@ -27,7 +31,7 @@ export const rsvpsRoutes = new Hono<AppBindings>()
     const event = await events.requireRow(slugParam(c));
     return c.json({ rsvp: await rsvps.mine(event.id, c.var.clientKey) });
   })
-  .get("/summary", async (c) => {
+  .get("/summary", publicRead(EDGE_TTL.activity), async (c) => {
     const { events, rsvps } = c.var.services;
     const event = await events.requireRow(slugParam(c));
     return c.json({ summary: await rsvps.summary(event.id) });

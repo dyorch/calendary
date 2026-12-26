@@ -19,6 +19,5 @@ export interface SongDto {
   artist: string | null;
   suggestedBy: string | null;
   votes: number;
-  votedByMe: boolean;
   createdAt: string;
 }

@@ -6,6 +6,8 @@ const path = (slug: string) => `/api/events/${slug}/songs`;
 export const playlistApi = {
   list: (slug: string) => request<{ songs: SongDto[] }>(path(slug)),
 
+  myVotes: (slug: string) => request<{ songIds: number[] }>(`${path(slug)}/votes/mine`),
+
   suggest: (slug: string, input: SongInput) =>
     request<{ song: SongDto } | undefined>(path(slug), { method: "POST", body: JSON.stringify(input) }),
 

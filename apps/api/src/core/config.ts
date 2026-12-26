@@ -11,3 +11,12 @@ export const LIST_LIMITS = {
   wishes: 100,
   songs: 100,
 } as const;
+
+/** Seconds a public response lives at the edge; see core/edge-cache. */
+export const EDGE_TTL = {
+  /** Events cannot be edited once published. */
+  event: 5 * 60,
+  upcomingEvents: 60,
+  /** RSVP counters, messages and songs: what guests watch change. */
+  activity: 15,
+} as const;

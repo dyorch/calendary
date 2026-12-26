@@ -27,8 +27,8 @@ describe("song votes", () => {
 
     const first = await post(`/api/events/${event.slug}/songs/${dto.id}/votes`, {}, "10.4.1.3");
     expect(first.status).toBe(201);
-    const firstBody = await first.json<{ song: { votes: number; votedByMe: boolean } }>();
-    expect(firstBody.song).toMatchObject({ votes: 1, votedByMe: true });
+    const firstBody = await first.json<{ song: { votes: number } }>();
+    expect(firstBody.song.votes).toBe(1);
 
     const duplicate = await post(`/api/events/${event.slug}/songs/${dto.id}/votes`, {}, "10.4.1.3");
     expect(duplicate.status).toBe(409);
@@ -59,6 +59,23 @@ describe("song votes", () => {
       ["Track 2", 2],
       ["Track 1", 1],
     ]);
+  });
+
+  it("tells each client which songs it voted for, and keeps that out of the public list", async () => {
+    const { event } = await createEvent("10.4.4.1");
+    const created = await post(`/api/events/${event.slug}/songs`, song(1), "10.4.4.2");
+    await post(`/api/events/${event.slug}/songs`, song(2), "10.4.4.2");
+    const { song: voted } = await created.json<{ song: { id: number } }>();
+    await post(`/api/events/${event.slug}/songs/${voted.id}/votes`, {}, "10.4.4.3");
+
+    const mine = await get(`/api/events/${event.slug}/songs/votes/mine`, "10.4.4.3");
+    expect(await mine.json()).toEqual({ songIds: [voted.id] });
+
+    const someoneElse = await get(`/api/events/${event.slug}/songs/votes/mine`, "10.4.4.4");
+    expect(await someoneElse.json()).toEqual({ songIds: [] });
+
+    const list = await get(`/api/events/${event.slug}/songs`, "10.4.4.3");
+    expect(await list.text()).not.toContain("votedByMe");
   });
 
   it("returns 404 when voting for a song outside the event", async () => {

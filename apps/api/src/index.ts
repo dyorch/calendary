@@ -3,6 +3,7 @@ import type { ApiErrorBody } from "@calendary/shared";
 import type { AppBindings } from "./core/env";
 import { ApiError } from "./core/errors";
 import { clientKey } from "./middleware/client-key";
+import { privateByDefault } from "./middleware/private-by-default";
 import { services } from "./middleware/services";
 import { eventsRoutes } from "./modules/events/events.routes";
 import { playlistRoutes } from "./modules/playlist/playlist.routes";
@@ -10,7 +11,7 @@ import { rsvpsRoutes } from "./modules/rsvps/rsvps.routes";
 import { wishesRoutes } from "./modules/wishes/wishes.routes";
 
 const app = new Hono<AppBindings>()
-  .use("/api/*", clientKey, services)
+  .use("/api/*", privateByDefault, clientKey, services)
   .route("/api/events", eventsRoutes)
   .route("/api/events/:slug/rsvps", rsvpsRoutes)
   .route("/api/events/:slug/wishes", wishesRoutes)
