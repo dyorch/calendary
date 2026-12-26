@@ -16,8 +16,8 @@ calendary/
 │   │   ├── src/
 │   │   │   ├── index.ts        # mounts middleware and modules, turns errors into JSON
 │   │   │   ├── services.ts     # composition root: wires services to repositories
-│   │   │   ├── core/           # config, env, errors, http, crypto, time, rate-limit
-│   │   │   ├── middleware/     # client-key (hashed IP), services
+│   │   │   ├── core/           # config, env, errors, http, crypto, time, rate-limit, edge-cache
+│   │   │   ├── middleware/     # client-key (hashed IP), services, private-by-default
 │   │   │   └── modules/
 │   │   │       ├── events/     # events.routes · .service · .repository · .mapper
 │   │   │       ├── rsvps/
@@ -105,7 +105,7 @@ Components never call `*.api.ts`: they use their module's hooks, which sit on Ta
 | events | `useEvent`, `useUpcomingEvents`, `useCreateEvent`, `useCountdown`, `useEventTheme` |
 | rsvps | `useMyRsvp`, `useRsvpSummary`, `useSubmitRsvp`, `useManagedRsvps` |
 | wishes | `useWishes`, `usePostWish`, `useRemoveWish` |
-| playlist | `useSongs`, `useSuggestSong`, `useVoteSong`, `useRemoveSong` |
+| playlist | `useSongs`, `useMyVotes`, `useSuggestSong`, `useVoteSong`, `useRemoveSong` |
 | manage | `useManageToken` |
 | shared | `useClipboard` |
 
@@ -121,23 +121,32 @@ Components never call `*.api.ts`: they use their module's hooks, which sit on Ta
 Forms use React Hook Form with the shared Zod schemas, so the browser and the API apply the same
 rules. `shared/components/fields.tsx` ties each label, hint and error to its control.
 
-## Edge cache (phase 4)
+## Edge cache
 
-Public reads are stored with the Workers Cache API. It needs a custom domain
-(`calendary.dyorch.com`): it has no effect on `*.workers.dev`.
+Reads that are the same for everyone are stored with the Workers Cache API
+(`apps/api/src/core/edge-cache.ts`). It needs a custom domain: it has no effect on `*.workers.dev`.
 
-| Endpoint | TTL | Refreshed by |
+| Endpoint | TTL | Purged by |
 | --- | --- | --- |
-| Event detail | 5 min | expiry (events cannot be edited) |
-| Upcoming events | 60 s | expiry |
-| Wishes, songs, RSVP counters | 15 s + ETag | deleted on write, then expiry |
-| My RSVP, my votes, anything with a manage token | never stored | — |
+| Event detail | 5 min | nothing: events cannot be edited |
+| Upcoming events | 60 s | creating an event |
+| Messages | 15 s | posting or removing one |
+| Songs | 15 s | suggesting, voting or removing one |
+| RSVP counters | 15 s | answering |
 
-- `cache.delete` only clears the data center that handled the write. Visitors served by another
-  one see the change when the entry expires, at most 15 seconds later. That is why these TTLs are
-  short.
-- The song list carries `votedByMe`, which differs per client and must not be cached. It moves to
-  `GET /api/events/:slug/songs/votes/mine` first, with a `useMyVotes` hook.
+- **Private by default.** Every response is `no-store` unless its route opts in with `publicRead`.
+  Forgetting to think about caching can make a route slower, never leak an answer.
+- **Nothing that depends on the caller is stored.** That is why a visitor's own votes have their own
+  endpoint, `GET /songs/votes/mine`, instead of a flag in the song list.
+- **Purging only reaches the data center that handled the write.** Visitors served by another one
+  see the change when the entry expires, at most 15 seconds later. That is why these TTLs are short.
+- **Browsers revalidate every time** (`no-cache` + `ETag`) and get an empty 304 when nothing changed.
+  Only the edge knows when a write purged something.
+- **The query string is not part of the key,** so it cannot be used to skip the cache.
+- **The deployment id is part of the key,** so a new version never serves responses written by an
+  older one, whose shape may differ.
+
+`X-Edge-Cache: HIT` or `MISS` shows what happened with each public read.
 
 ## Tests
 
@@ -147,7 +156,8 @@ Public reads are stored with the Workers Cache API. It needs a custom domain
   applied.
 - **Web:** hooks and forms with Testing Library, replacing only the network.
 
-Planned: cache headers (private responses are never stored).
+The edge cache has its own suite: public reads are stored and refreshed by writes, and private ones
+are never stored.
 
 ## Roadmap
 
@@ -156,6 +166,6 @@ Each phase is its own branch, reviewed before the next one starts.
 - [x] **1. Modules.** Workspaces, feature modules, shared contracts. No behavior change.
 - [x] **2. Event types.** Migration, shared config, themes, per-type copy, demo data for each type.
 - [x] **3. Hooks and browser cache.** TanStack Query, React Hook Form, honeypot fix, hook tests.
-- [ ] **4. Edge cache.** Split `votedByMe`, cache public reads, header tests.
+- [x] **4. Edge cache.** Votes apart from the song list, cached public reads, header tests.
 - [ ] **5. Release.** Create the `calendary` D1 database, deploy to `calendary.dyorch.com`, new
       screenshots, README.

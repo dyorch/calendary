@@ -17,6 +17,7 @@ Calendary is a full-stack event pages platform running entirely on Cloudflare's 
 - **Collaborative playlist** — guests suggest songs and vote; one vote per client per song, enforced by a composite primary key.
 - **Creator manage page** — a token shown exactly once at creation (only its SHA-256 hash is stored) unlocks the RSVP list and moderation (delete wishes/songs).
 - **i18n** — Spanish and English UI with browser-language detection and a manual switcher; API errors are stable codes translated client-side.
+- **Edge cache** — public reads are served from Cloudflare's cache and purged when a guest writes; anything that depends on the visitor is never stored.
 - **Adaptive design** — four themes chosen by event type, plus a dark "noir" one for events with a black dress code.
 
 ## Abuse prevention (no login, still safe)
@@ -74,7 +75,7 @@ npm run dev                        # build SPA + wrangler dev on :8787
 For frontend iteration with hot reload, run `npm run dev:web` (Vite on :5173, proxying `/api` to :8787) alongside `wrangler dev`.
 
 ```bash
-npm test          # 68 tests: API against D1, and web hooks and forms
+npm test          # 84 tests: API against D1, and web hooks and forms
 npm run typecheck # api, web and shared, strict mode
 ```
 
@@ -105,6 +106,7 @@ npm run db:seed:remote                     # optional: demo events
 | `GET/POST` | `/api/events/:slug/wishes` | List / post wishes |
 | `DELETE` | `/api/events/:slug/wishes/:id` 🔒 | Moderate wish |
 | `GET/POST` | `/api/events/:slug/songs` | List / suggest songs |
+| `GET` | `/api/events/:slug/songs/votes/mine` | Songs the caller voted for |
 | `POST` | `/api/events/:slug/songs/:id/votes` | Vote a song |
 | `DELETE` | `/api/events/:slug/songs/:id` 🔒 | Moderate song |
 
