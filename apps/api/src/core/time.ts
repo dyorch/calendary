@@ -8,6 +8,10 @@ export function hoursAgoIso(hours: number): string {
   return new Date(Date.now() - hours * HOUR_MS).toISOString();
 }
 
+export function daysFromNowIso(days: number): string {
+  return new Date(Date.now() + days * 24 * HOUR_MS).toISOString();
+}
+
 /** Seconds until `startedAtIso + windowHours` elapses (never below 1). */
 export function secondsUntilWindowEnds(startedAtIso: string, windowHours: number): number {
   const endsAt = Date.parse(startedAtIso) + windowHours * HOUR_MS;

@@ -84,7 +84,7 @@ npm run dev                        # build SPA + wrangler dev on :8787
 For frontend iteration with hot reload, run `npm run dev:web` (Vite on :5173, proxying `/api` to :8787) alongside `wrangler dev`.
 
 ```bash
-npm test          # 155 tests: API against D1 and R2, and web hooks, forms and palettes
+npm test          # 159 tests: API against D1 and R2, and web hooks, forms and palettes
 npm run typecheck # api, web and shared, strict mode
 ```
 
@@ -102,7 +102,7 @@ npx wrangler r2 bucket create calendary-covers
 cd ../..
 npm run build
 npm run release
-npm run db:seed:remote                     # optional: demo events (-- --fresh renews them)
+npm run db:seed:remote                     # optional: demo events (they renew themselves)
 ```
 
 ## API

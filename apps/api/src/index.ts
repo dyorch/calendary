@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { ApiErrorBody } from "@calendary/shared";
-import type { AppBindings } from "./core/env";
+import type { AppBindings, Env } from "./core/env";
 import { ApiError } from "./core/errors";
 import { clientKey } from "./middleware/client-key";
 import { privateByDefault } from "./middleware/private-by-default";
@@ -10,6 +10,7 @@ import { eventsRoutes } from "./modules/events/events.routes";
 import { playlistRoutes } from "./modules/playlist/playlist.routes";
 import { rsvpsRoutes } from "./modules/rsvps/rsvps.routes";
 import { wishesRoutes } from "./modules/wishes/wishes.routes";
+import { createServices } from "./services";
 
 const app = new Hono<AppBindings>()
   .use("/api/*", privateByDefault, clientKey, services)
@@ -44,4 +45,11 @@ app.onError((err, c) => {
   return c.json(body, 500);
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+  /** Daily; see "triggers" in wrangler.jsonc. */
+  async scheduled(_controller, env) {
+    const moved = await createServices(env).events.renewDemos();
+    console.log(`demo events moved forward: ${moved}`);
+  },
+} satisfies ExportedHandler<Env>;

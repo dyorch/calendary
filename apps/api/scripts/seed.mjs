@@ -4,8 +4,8 @@
 //
 //   npm run db:seed                     → local database
 //   npm run db:seed:remote              → production database
-//   npm run db:seed:remote -- --fresh   → same, replacing the demo events that
-//                                         are already there (they expire)
+//   npm run db:seed:remote -- --fresh   → same, starting over the demo events
+//                                         that are already there
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";

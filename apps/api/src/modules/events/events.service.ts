@@ -7,11 +7,11 @@ import {
   type EventSummaryDto,
   type EventVisibility,
 } from "@calendary/shared";
-import { LIST_LIMITS, RATE_LIMITS } from "../../core/config";
+import { DEMO_EVENTS, LIST_LIMITS, RATE_LIMITS } from "../../core/config";
 import { generateToken, randomSuffix, sha256Hex } from "../../core/crypto";
 import { notFound } from "../../core/errors";
 import { enforceWindow } from "../../core/rate-limit";
-import { nowIso } from "../../core/time";
+import { daysFromNowIso, nowIso } from "../../core/time";
 import type { CoverStore } from "../covers/cover.store";
 import { toEventDto, toEventSummaryDto } from "./events.mapper";
 import type { EventRepository, EventRow } from "./events.repository";
@@ -78,6 +78,12 @@ export class EventService {
   async listUpcoming(): Promise<EventSummaryDto[]> {
     const rows = await this.events.listUpcomingPublic(nowIso(), LIST_LIMITS.upcomingEvents);
     return rows.map(toEventSummaryDto);
+  }
+
+  /** Runs every day; see `scheduled` in index.ts. */
+  renewDemos(): Promise<number> {
+    const { creatorKeyPrefix, renewDaysBefore, moveForwardDays } = DEMO_EVENTS;
+    return this.events.moveForward(creatorKeyPrefix, daysFromNowIso(renewDaysBefore), moveForwardDays);
   }
 
   async setVisibility(event: EventRow, visibility: EventVisibility): Promise<EventDto> {

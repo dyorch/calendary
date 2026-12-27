@@ -86,6 +86,11 @@ ends, it loads the most voted one that has not played yet. The script is not loa
 presses play. oEmbed does not give the artist, and people who are not signed in to Spotify hear a
 sample of each song.
 
+**Demo events that never expire.** A daily cron trigger moves forward by twelve weeks every demo event
+that is less than seven days away. Whole weeks keep its weekday and its time, and its messages and
+songs stay. Only events created by the seed are touched: their creator key starts with `seed:`,
+while a real one is a hash.
+
 **Known trade-offs**
 
 - Two guests on the same network share a client key, so the second RSVP replaces the first.

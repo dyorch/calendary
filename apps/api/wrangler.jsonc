@@ -19,6 +19,10 @@
       "migrations_dir": "../../migrations"
     }
   ],
+  // Every day at 3 am in Lima: moves forward the demo events about to expire.
+  "triggers": {
+    "crons": ["0 8 * * *"]
+  },
   // Cover photos. Create it once with `wrangler r2 bucket create calendary-covers`.
   "r2_buckets": [
     {

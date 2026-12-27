@@ -106,6 +106,18 @@ export class EventRepository {
     return results;
   }
 
+  /** Returns how many events moved. */
+  async moveForward(creatorKeyPrefix: string, startingBeforeIso: string, days: number): Promise<number> {
+    const { meta } = await this.db
+      .prepare(
+        `UPDATE events SET starts_at = strftime('%Y-%m-%dT%H:%M:%fZ', starts_at, ?)
+         WHERE creator_key LIKE ? AND starts_at < ?`,
+      )
+      .bind(`+${days} days`, `${creatorKeyPrefix}%`, startingBeforeIso)
+      .run();
+    return meta.changes;
+  }
+
   /** Creation timestamps for this client inside the window, oldest first. */
   async creationTimesSince(creatorKey: string, sinceIso: string): Promise<string[]> {
     const { results } = await this.db
