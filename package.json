@@ -16,8 +16,8 @@
     "release": "npm run db:migrate:remote && npm run deploy -w @calendary/api && npm run secrets:ensure -w @calendary/api",
     "db:migrate": "npm run db:migrate -w @calendary/api",
     "db:migrate:remote": "npm run db:migrate:remote -w @calendary/api",
-    "db:seed": "npm run db:seed -w @calendary/api",
-    "db:seed:remote": "npm run db:seed:remote -w @calendary/api",
+    "db:seed": "npm run db:seed -w @calendary/api --",
+    "db:seed:remote": "npm run db:seed:remote -w @calendary/api --",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   }

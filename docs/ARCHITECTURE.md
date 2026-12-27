@@ -209,4 +209,4 @@ Each phase is its own branch, reviewed before the next one starts.
 - [x] **4. Edge cache.** Votes apart from the song list, cached public reads, header tests.
 - [x] **5. Release.** `calendary` D1 database, builds from `main`, live at `calendary.dyorch.com`,
       demo events, new screenshots.
-- [ ] **6. Styles.** Five styles, cover photos, private and public events, songs that play.
+- [x] **6. Styles.** Five styles, cover photos, private and public events, songs that play.
